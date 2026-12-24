@@ -6,6 +6,7 @@ import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/topic_card.dart';
 import 'landlord_responsibilities_screen.dart';
+import 'property_maintenance_screen.dart';
 import 'rent_payments_screen.dart';
 import 'rental_agreements_screen.dart';
 import 'security_deposits_screen.dart';
@@ -158,6 +159,25 @@ class _TopicsScreenState extends State<TopicsScreen> {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const LandlordResponsibilitiesScreen(),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: AppTokens.spaceMd),
+            Card(
+              color: colors.secondaryContainer.withValues(alpha: 0.65),
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                leading: Icon(Icons.handyman_rounded, color: colors.primary),
+                title: const Text('Property Maintenance Guide'),
+                subtitle:
+                    const Text('Repairs, plumbing, electrical & checklists'),
+                trailing: Icon(Icons.arrow_forward_rounded, color: colors.primary),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const PropertyMaintenanceScreen(),
                     ),
                   );
                 },

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:rentora/data/landlord_responsibilities_data.dart';
+import 'package:rentora/data/property_maintenance_data.dart';
 import 'package:rentora/data/rent_payments_data.dart';
 import 'package:rentora/data/rental_agreements_data.dart';
 import 'package:rentora/data/rentora_data.dart';
@@ -178,6 +179,32 @@ void main() {
         expect(item.summary.trim(), isNotEmpty);
         expect(item.details, isNotEmpty);
         expect(item.example.trim(), isNotEmpty);
+      }
+    });
+
+    test('property maintenance module covers repairs, plumbing, electrical, and checklists', () {
+      expect(kMaintenanceOverviewText.trim(), isNotEmpty);
+      expect(
+        kMaintenanceSections.map((s) => s.id).toSet().length,
+        kMaintenanceSections.length,
+      );
+      expect(kMaintenanceSections.length, 3);
+      for (final section in kMaintenanceSections) {
+        expect(section.title.trim(), isNotEmpty);
+        expect(section.summary.trim(), isNotEmpty);
+        expect(section.actionSteps, isNotEmpty);
+        expect(section.urgencyNote.trim(), isNotEmpty);
+      }
+
+      expect(
+        kMaintenanceChecklistItems.map((c) => c.id).toSet().length,
+        kMaintenanceChecklistItems.length,
+      );
+      expect(kMaintenanceChecklistItems.length, 5);
+      for (final item in kMaintenanceChecklistItems) {
+        expect(item.area.trim(), isNotEmpty);
+        expect(item.title.trim(), isNotEmpty);
+        expect(item.detail.trim(), isNotEmpty);
       }
     });
   });

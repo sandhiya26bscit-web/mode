@@ -368,4 +368,55 @@ void main() {
     );
     expect(find.text('Structural & Essential System Repairs'), findsOneWidget);
   });
+
+  testWidgets('Property maintenance section covers repairs, plumbing, electrical, and checklists',
+      (tester) async {
+    final appState = await createCleanState();
+    await tester.pumpWidget(RentoraApp(appState: appState));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Property Maintenance Guide'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('Property Maintenance Guide').first);
+    await tester.tap(find.text('Property Maintenance Guide').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Property Maintenance'), findsOneWidget);
+    expect(find.text('Repairs, Plumbing & Electrical'), findsOneWidget);
+    expect(find.text('Repairs & Written Requests'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Plumbing & Water Leaks'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Plumbing & Water Leaks'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Electrical Issues & Safety'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Electrical Issues & Safety'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Maintenance Checklists'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Maintenance Checklists'), findsOneWidget);
+    expect(find.text('0/5'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Locate main water shut-off valve'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Locate main water shut-off valve'));
+    await tester.pumpAndSettle();
+    expect(find.text('1/5'), findsOneWidget);
+  });
 }
