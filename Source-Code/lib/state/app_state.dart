@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/rentora_data.dart';
+import '../data/topic_search.dart';
 import '../models/legal_topic.dart';
 
 /// Persists Rentora bookmarks, lesson completion, checklist items, quiz stats, and theme mode.
@@ -12,6 +13,7 @@ class AppState extends ChangeNotifier {
 
   static const _keyThemeMode = 'rentora_theme_mode';
   static const _keyBookmarks = 'rentora_bookmarks';
+  static const _keyBookmarkedModules = 'rentora_bookmarked_modules';
   static const _keyCompletedTopics = 'rentora_completed_topics';
   static const _keyChecklist = 'rentora_checklist';
   static const _keyBestScore = 'rentora_best_quiz_score';
@@ -22,6 +24,7 @@ class AppState extends ChangeNotifier {
 
   ThemeMode _themeMode = ThemeMode.system;
   Set<String> _bookmarkedTopicIds = <String>{};
+  Set<String> _bookmarkedModuleIds = <String>{};
   Set<String> _completedTopicIds = <String>{};
   Set<String> _checkedChecklistIds = <String>{};
   int _bestQuizScore = 0;
@@ -36,6 +39,7 @@ class AppState extends ChangeNotifier {
 
   ThemeMode get themeMode => _themeMode;
   Set<String> get bookmarkedTopicIds => Set<String>.unmodifiable(_bookmarkedTopicIds);
+  Set<String> get bookmarkedModuleIds => Set<String>.unmodifiable(_bookmarkedModuleIds);
   Set<String> get completedTopicIds => Set<String>.unmodifiable(_completedTopicIds);
   Set<String> get checkedChecklistIds => Set<String>.unmodifiable(_checkedChecklistIds);
   int get bestQuizScore => _bestQuizScore;
@@ -53,7 +57,18 @@ class AppState extends ChangeNotifier {
       .where((topic) => _bookmarkedTopicIds.contains(topic.id))
       .toList(growable: false);
 
+  /// Returns the currently bookmarked [LearningModuleEntry] modules in order.
+  List<LearningModuleEntry> get bookmarkedModules => kSearchableModules
+      .where((module) => _bookmarkedModuleIds.contains(module.id))
+      .toList(growable: false);
+
+  /// Combined count of saved core topics and saved learning modules.
+  int get totalBookmarksCount =>
+      _bookmarkedTopicIds.length + _bookmarkedModuleIds.length;
+
   bool isBookmarked(String topicId) => _bookmarkedTopicIds.contains(topicId);
+  bool isModuleBookmarked(String moduleId) =>
+      _bookmarkedModuleIds.contains(moduleId);
   bool isCompleted(String topicId) => _completedTopicIds.contains(topicId);
   bool isChecklistChecked(String itemId) => _checkedChecklistIds.contains(itemId);
 
@@ -68,6 +83,18 @@ class AppState extends ChangeNotifier {
 
   Future<void> toggleBookmark(String topicId) =>
       _toggleSetEntry(_bookmarkedTopicIds, _keyBookmarks, topicId);
+
+  Future<void> toggleModuleBookmark(String moduleId) =>
+      _toggleSetEntry(_bookmarkedModuleIds, _keyBookmarkedModules, moduleId);
+
+  /// Removes all saved core topic and learning module bookmarks.
+  Future<void> clearAllBookmarks() async {
+    _bookmarkedTopicIds.clear();
+    _bookmarkedModuleIds.clear();
+    notifyListeners();
+    await _prefs.remove(_keyBookmarks);
+    await _prefs.remove(_keyBookmarkedModules);
+  }
 
   Future<void> toggleCompleted(String topicId) =>
       _toggleSetEntry(_completedTopicIds, _keyCompletedTopics, topicId);
@@ -91,6 +118,7 @@ class AppState extends ChangeNotifier {
   /// Clears stored learning progress while preserving theme preference.
   Future<void> resetProgress() async {
     _bookmarkedTopicIds.clear();
+    _bookmarkedModuleIds.clear();
     _completedTopicIds.clear();
     _checkedChecklistIds.clear();
     _bestQuizScore = 0;
@@ -98,6 +126,7 @@ class AppState extends ChangeNotifier {
     _quizAttempts = 0;
     notifyListeners();
     await _prefs.remove(_keyBookmarks);
+    await _prefs.remove(_keyBookmarkedModules);
     await _prefs.remove(_keyCompletedTopics);
     await _prefs.remove(_keyChecklist);
     await _prefs.remove(_keyBestScore);
@@ -125,6 +154,9 @@ class AppState extends ChangeNotifier {
     );
     _bookmarkedTopicIds =
         (_prefs.getStringList(_keyBookmarks) ?? const <String>[]).toSet();
+    _bookmarkedModuleIds =
+        (_prefs.getStringList(_keyBookmarkedModules) ?? const <String>[])
+            .toSet();
     _completedTopicIds =
         (_prefs.getStringList(_keyCompletedTopics) ?? const <String>[]).toSet();
     _checkedChecklistIds =

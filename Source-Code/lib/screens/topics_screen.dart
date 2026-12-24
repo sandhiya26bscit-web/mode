@@ -352,8 +352,24 @@ class _TopicsScreenState extends State<TopicsScreen> {
                     leading: Icon(matchedModules[i].icon, color: colors.primary),
                     title: Text(matchedModules[i].title),
                     subtitle: Text(matchedModules[i].subtitle),
-                    trailing:
-                        Icon(Icons.arrow_forward_rounded, color: colors.primary),
+                    trailing: IconButton(
+                      icon: Icon(
+                        widget.appState
+                                .isModuleBookmarked(matchedModules[i].id)
+                            ? Icons.bookmark_rounded
+                            : Icons.bookmark_outline_rounded,
+                        color: widget.appState
+                                .isModuleBookmarked(matchedModules[i].id)
+                            ? colors.primary
+                            : colors.onSurfaceVariant,
+                      ),
+                      tooltip: widget.appState
+                              .isModuleBookmarked(matchedModules[i].id)
+                          ? 'Remove bookmark'
+                          : 'Bookmark guide',
+                      onPressed: () => widget.appState
+                          .toggleModuleBookmark(matchedModules[i].id),
+                    ),
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute<void>(

@@ -8,7 +8,7 @@ import 'topic_detail_screen.dart';
 
 enum _SavedTab { bookmarks, checklist }
 
-/// Displays bookmarked lessons and a persisted move-in/monthly/move-out tenant checklist.
+/// Displays bookmarked topics & modules and a persisted move-in/monthly/move-out tenant checklist.
 class SavedScreen extends StatefulWidget {
   const SavedScreen({super.key, required this.appState});
 
@@ -21,6 +21,14 @@ class SavedScreen extends StatefulWidget {
 class _SavedScreenState extends State<SavedScreen> {
   _SavedTab _activeTab = _SavedTab.bookmarks;
 
+  void _showRemovedSnackBar(BuildContext context, String title) {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(content: Text('Removed "$title" from bookmarks')),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -30,6 +38,8 @@ class _SavedScreenState extends State<SavedScreen> {
       listenable: widget.appState,
       builder: (context, _) {
         final bookmarks = widget.appState.bookmarkedTopics;
+        final bookmarkedModules = widget.appState.bookmarkedModules;
+        final totalBookmarks = widget.appState.totalBookmarksCount;
         final checkedCount = widget.appState.checklistCompletedCount;
 
         return Column(
@@ -48,7 +58,7 @@ class _SavedScreenState extends State<SavedScreen> {
                     ButtonSegment(
                       value: _SavedTab.bookmarks,
                       icon: const Icon(Icons.bookmark_outline_rounded),
-                      label: Text('Bookmarks (${bookmarks.length})'),
+                      label: Text('Bookmarks ($totalBookmarks)'),
                     ),
                     ButtonSegment(
                       value: _SavedTab.checklist,
@@ -74,7 +84,7 @@ class _SavedScreenState extends State<SavedScreen> {
                 ),
                 children: [
                   if (_activeTab == _SavedTab.bookmarks) ...[
-                    if (bookmarks.isEmpty)
+                    if (totalBookmarks == 0)
                       Card(
                         child: Padding(
                           padding: const EdgeInsets.all(AppTokens.spaceXl),
@@ -99,7 +109,7 @@ class _SavedScreenState extends State<SavedScreen> {
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                'Tap the bookmark icon on any topic in Learn to save it for quick offline access.',
+                                'Tap the bookmark icon on any topic or guide in Home or Topics to save it for quick offline access.',
                                 textAlign: TextAlign.center,
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   color: colors.onSurfaceVariant,
@@ -109,15 +119,93 @@ class _SavedScreenState extends State<SavedScreen> {
                           ),
                         ),
                       )
-                    else
+                    else ...[
+                      Row(
+                        children: [
+                          Text(
+                            '$totalBookmarks saved ${totalBookmarks == 1 ? 'item' : 'items'}',
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                          const Spacer(),
+                          TextButton.icon(
+                            onPressed: () async {
+                              await widget.appState.clearAllBookmarks();
+                              if (!context.mounted) {
+                                return;
+                              }
+                              final messenger = ScaffoldMessenger.of(context);
+                              messenger.hideCurrentSnackBar();
+                              messenger.showSnackBar(
+                                const SnackBar(
+                                  content: Text('Cleared all bookmarks'),
+                                ),
+                              );
+                            },
+                            icon: const Icon(
+                              Icons.delete_outline_rounded,
+                              size: 18,
+                            ),
+                            label: const Text('Clear all'),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppTokens.spaceSm),
+                      for (var i = 0; i < bookmarkedModules.length; i++) ...[
+                        Card(
+                          color: colors.secondaryContainer.withValues(alpha: 0.65),
+                          clipBehavior: Clip.antiAlias,
+                          child: ListTile(
+                            leading: Icon(
+                              bookmarkedModules[i].icon,
+                              color: colors.primary,
+                            ),
+                            title: Text(bookmarkedModules[i].title),
+                            subtitle: Text(bookmarkedModules[i].subtitle),
+                            trailing: IconButton(
+                              icon: Icon(
+                                Icons.bookmark_rounded,
+                                color: colors.primary,
+                              ),
+                              tooltip: 'Remove bookmark',
+                              onPressed: () async {
+                                final title = bookmarkedModules[i].title;
+                                await widget.appState.toggleModuleBookmark(
+                                  bookmarkedModules[i].id,
+                                );
+                                if (context.mounted) {
+                                  _showRemovedSnackBar(context, title);
+                                }
+                              },
+                            ),
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: bookmarkedModules[i].screenBuilder,
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        if (i < bookmarkedModules.length - 1 ||
+                            bookmarks.isNotEmpty)
+                          const SizedBox(height: AppTokens.spaceMd),
+                      ],
                       for (var i = 0; i < bookmarks.length; i++) ...[
                         TopicCard(
                           topic: bookmarks[i],
                           isBookmarked: true,
                           isCompleted:
                               widget.appState.isCompleted(bookmarks[i].id),
-                          onBookmarkToggle: () =>
-                              widget.appState.toggleBookmark(bookmarks[i].id),
+                          onBookmarkToggle: () async {
+                            final title = bookmarks[i].title;
+                            await widget.appState
+                                .toggleBookmark(bookmarks[i].id);
+                            if (context.mounted) {
+                              _showRemovedSnackBar(context, title);
+                            }
+                          },
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute<void>(
@@ -132,6 +220,7 @@ class _SavedScreenState extends State<SavedScreen> {
                         if (i < bookmarks.length - 1)
                           const SizedBox(height: AppTokens.spaceMd),
                       ],
+                    ],
                   ] else ...[
                     Card(
                       color: colors.primaryContainer.withValues(alpha: 0.45),
@@ -197,7 +286,8 @@ class _SavedScreenState extends State<SavedScreen> {
                             ],
                           ),
                           subtitle: Padding(
-                            padding: const EdgeInsets.only(top: AppTokens.spaceXs),
+                            padding:
+                                const EdgeInsets.only(top: AppTokens.spaceXs),
                             child: Text(
                               kMoveInChecklist[i].detail,
                               style: theme.textTheme.bodySmall?.copyWith(

@@ -328,10 +328,39 @@ void main() {
       await reloaded.resetProgress();
       expect(reloaded.completedCount, 0);
       expect(reloaded.bookmarkedTopics, isEmpty);
+      expect(reloaded.bookmarkedModules, isEmpty);
+      expect(reloaded.totalBookmarksCount, 0);
       expect(reloaded.checklistCompletedCount, 0);
       expect(reloaded.bestQuizScore, 0);
       expect(reloaded.quizAttempts, 0);
       expect(reloaded.themeMode, ThemeMode.dark);
+    });
+
+    test('saves, reloads, removes, and clears topic and module bookmarks',
+        () async {
+      final state = await AppState.load();
+      expect(state.totalBookmarksCount, 0);
+
+      await state.toggleBookmark('lease-essentials');
+      await state.toggleModuleBookmark('mod-deposits');
+      expect(state.isBookmarked('lease-essentials'), isTrue);
+      expect(state.isModuleBookmarked('mod-deposits'), isTrue);
+      expect(state.totalBookmarksCount, 2);
+      expect(state.bookmarkedModules.single.id, 'mod-deposits');
+
+      final reloaded = await AppState.load();
+      expect(reloaded.totalBookmarksCount, 2);
+      expect(reloaded.isBookmarked('lease-essentials'), isTrue);
+      expect(reloaded.isModuleBookmarked('mod-deposits'), isTrue);
+
+      await reloaded.toggleModuleBookmark('mod-deposits');
+      expect(reloaded.isModuleBookmarked('mod-deposits'), isFalse);
+      expect(reloaded.totalBookmarksCount, 1);
+
+      await reloaded.clearAllBookmarks();
+      expect(reloaded.totalBookmarksCount, 0);
+      expect(reloaded.bookmarkedTopics, isEmpty);
+      expect(reloaded.bookmarkedModules, isEmpty);
     });
   });
 }

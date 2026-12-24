@@ -131,7 +131,7 @@ class ProfileScreen extends StatelessWidget {
                 Expanded(
                   child: _ProfileStat(
                     icon: Icons.bookmark_rounded,
-                    value: '${appState.bookmarkedTopicIds.length}',
+                    value: '${appState.totalBookmarksCount}',
                     label: 'Bookmarks',
                   ),
                 ),

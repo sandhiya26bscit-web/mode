@@ -612,4 +612,53 @@ void main() {
 
     expect(find.text('Key Legal Points (Plain English)'), findsOneWidget);
   });
+
+  testWidgets('Bookmarks save and remove favourite topics and learning modules',
+      (tester) async {
+    final appState = await createCleanState();
+    await tester.pumpWidget(RentoraApp(appState: appState));
+    await tester.pumpAndSettle();
+
+    // Go to Topics tab and bookmark both a module and a topic via search
+    await tester.tap(find.text('Topics'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).last, 'circuit breaker');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Bookmark guide').first);
+    await tester.pumpAndSettle();
+    expect(appState.isModuleBookmarked('mod-maintenance'), isTrue);
+
+    await tester.enterText(find.byType(TextField).last, 'habitability');
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Habitability Standards & Urgent Repairs'),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byTooltip('Bookmark topic').first);
+    await tester.pumpAndSettle();
+    expect(appState.isBookmarked('habitability-repairs'), isTrue);
+    expect(appState.totalBookmarksCount, 2);
+
+    // Open Bookmarks tab and verify both appear
+    await tester.tap(find.text('Bookmarks').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Bookmarks (2)'), findsOneWidget);
+    expect(find.text('Property Maintenance Guide'), findsOneWidget);
+    expect(find.text('Habitability Standards & Urgent Repairs'), findsOneWidget);
+
+    // Remove one bookmark and verify count updates
+    await tester.tap(find.byTooltip('Remove bookmark').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Bookmarks (1)'), findsOneWidget);
+
+    // Clear all remaining bookmarks and verify empty state
+    await tester.tap(find.text('Clear all'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bookmarks (0)'), findsOneWidget);
+    expect(find.text('No bookmarked topics yet'), findsOneWidget);
+  });
 }
