@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [5349cc0] - 2026-12-24 20:38:58 IST
+
+- **Progression**: `9b99aa9` --> `8c97a4c` --> `5349cc0`
+- **Old Commit Hash**: `9b99aa9` (changelog commit: `8c97a4c`)
+- **New Commit Hash**: `5349cc0`
+- **Timestamp (IST)**: `2026-12-24 20:38:58 IST`
+- **Commit Message**: `add user profile`
+
+### Progression Summary
+Added persisted offline user profile fields (`userName`, `userEmail`, `updateUserProfile`) to `AppState` (`Source-Code/lib/state/app_state.dart`).
+Enhanced `ProfileScreen` (`Source-Code/lib/screens/profile_screen.dart`) with editable user details via `_EditProfileDialog`, a **Quiz Scores** summary card (`Best Score`, `Last Score`, `Attempts`), a **Saved Bookmarks** preview list with direct navigation, and the `LearningProgressCard`.
+Added unit and widget tests verifying profile persistence, editing, quiz scores, bookmarks, and learning progress (`flutter analyze` 0 issues, `flutter test` 35/35 passing).
+
+### Keylogger Report
+`Common-Template/setup/keylogger/Windows/logs/2026-12-24__19-53-58.log` (391 bytes) is the latest non-empty session log; `2026-12-24__20-01-30.log` (0 bytes) is the current active log file.
+No new log file was created in root `setup/keylogger/Windows/logs/` while `klog_main.exe` runs from `Common-Template/`.
+All staged changes in `Source-Code/` match the requested user profile screen and its tests.
+
+---
+
 ## [9b99aa9] - 2026-12-24 20:30:24 IST
 
 - **Progression**: `8ce5f51` --> `ded928b` --> `9b99aa9`
