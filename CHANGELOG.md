@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [bcf47d4] - 2026-12-24 19:59:52 IST
+
+- **Progression**: `6221e9d` --> `72b4361` --> `bcf47d4`
+- **Old Commit Hash**: `6221e9d` (changelog commit: `72b4361`)
+- **New Commit Hash**: `bcf47d4`
+- **Timestamp (IST)**: `2026-12-24 19:59:52 IST`
+- **Commit Message**: `add bookmarks functionality`
+
+### Progression Summary
+Extended `AppState` (`Source-Code/lib/state/app_state.dart`) with persisted learning module bookmarks (`toggleModuleBookmark`, `isModuleBookmarked`, `bookmarkedModules`, `totalBookmarksCount`, `clearAllBookmarks`).
+Updated `SavedScreen` to display and remove both saved core legal topics and saved learning modules with snackbar feedback and a **Clear all** action.
+Added bookmark toggles to module search result cards in `HomeScreen` and `TopicsScreen`, updated `ProfileScreen` bookmark count, and verified with `flutter analyze` (0 issues) and `flutter test` (29/29 passing).
+
+### Keylogger Report
+`Common-Template/setup/keylogger/Windows/logs/2026-12-24__15-00-00.log` (5,498 bytes) is the latest non-empty session log; `2026-12-24__19-53-58.log` (0 bytes) is the current active log file.
+No new log file was created in root `setup/keylogger/Windows/logs/` while `klog_main.exe` runs from `Common-Template/`.
+All staged changes in `Source-Code/` match the requested bookmarks functionality and its tests.
+
+---
+
 ## [6221e9d] - 2026-12-24 15:46:41 IST
 
 - **Progression**: `11e5843` --> `67fff08` --> `6221e9d`
