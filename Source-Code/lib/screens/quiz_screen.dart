@@ -308,11 +308,25 @@ class _QuizScreenState extends State<QuizScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    _selectedOption == question.correctIndex
-                        ? 'Correct'
-                        : 'Not quite — here is why:',
-                    style: theme.textTheme.titleSmall,
+                  Row(
+                    children: [
+                      Icon(
+                        _selectedOption == question.correctIndex
+                            ? Icons.check_circle_rounded
+                            : Icons.info_rounded,
+                        size: 18,
+                        color: _selectedOption == question.correctIndex
+                            ? Colors.green
+                            : colors.error,
+                      ),
+                      const SizedBox(width: AppTokens.spaceSm),
+                      Text(
+                        _selectedOption == question.correctIndex
+                            ? 'Correct'
+                            : 'Not quite — here is why:',
+                        style: theme.textTheme.titleSmall,
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 6),
                   Text(question.explanation, style: theme.textTheme.bodyMedium),
@@ -383,7 +397,27 @@ class _QuizScreenState extends State<QuizScreen> {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppTokens.spaceMd),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _StatCard(
+                        label: 'Correct',
+                        value: '$_score',
+                        icon: Icons.check_circle_rounded,
+                      ),
+                    ),
+                    const SizedBox(width: AppTokens.spaceMd),
+                    Expanded(
+                      child: _StatCard(
+                        label: 'Incorrect',
+                        value: '${total - _score}',
+                        icon: Icons.cancel_rounded,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppTokens.spaceMd),
                 Text(
                   percent >= 80
                       ? 'Strong grasp of tenant rights, notices, and lease protections.'

@@ -138,19 +138,34 @@ void main() {
     await tester.tap(find.text('Quiz'));
     await tester.pumpAndSettle();
     expect(find.text('Test Key Tenant Concepts'), findsOneWidget);
+    expect(find.text('All Topics (30)'), findsOneWidget);
 
     await scrollAndTap(tester, find.text('Lease'));
-    await scrollAndTap(tester, find.text('Start Quiz (2 Questions)'));
+    await scrollAndTap(tester, find.text('Start Quiz (6 Questions)'));
 
-    expect(find.text('Question 1 of 2'), findsOneWidget);
-    await scrollAndTap(tester, find.text('A'));
-    await scrollAndTap(tester, find.text('Next Question'));
-
-    expect(find.text('Question 2 of 2'), findsOneWidget);
-    await scrollAndTap(tester, find.text('A'));
-    await scrollAndTap(tester, find.text('See Results'));
+    for (var i = 1; i <= 6; i++) {
+      expect(find.text('Question $i of 6'), findsOneWidget);
+      await scrollAndTap(tester, find.text('A'));
+      await tester.scrollUntilVisible(
+        find.text(i < 6 ? 'Next Question' : 'See Results'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(
+        find.text('Correct').evaluate().isNotEmpty ||
+            find.text('Not quite — here is why:').evaluate().isNotEmpty,
+        isTrue,
+      );
+      await tester.ensureVisible(
+        find.text(i < 6 ? 'Next Question' : 'See Results'),
+      );
+      await tester.tap(find.text(i < 6 ? 'Next Question' : 'See Results'));
+      await tester.pumpAndSettle();
+    }
 
     expect(find.text('Quiz Complete'), findsOneWidget);
+    expect(find.text('Correct'), findsOneWidget);
+    expect(find.text('Incorrect'), findsOneWidget);
     expect(appState.quizAttempts, 1);
 
     // Profile tab & Reference navigation

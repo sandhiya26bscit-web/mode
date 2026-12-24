@@ -388,6 +388,326 @@ const List<QuizQuestion> kRentoraQuizQuestions = [
     explanation:
         'Self-help lockouts and utility shutoffs bypass due process and are prohibited across standard residential tenancy laws.',
   ),
+  QuizQuestion(
+    id: 'q11',
+    topicId: 'lease-essentials',
+    category: LegalCategory.leaseAndAgreements,
+    question:
+        'Before signing a lease, why should you verify which utilities and society fees are included in the monthly rent?',
+    options: [
+      'To avoid unexpected separate bills after moving in.',
+      'Because utilities are always free for tenants.',
+      'Only landlords are legally allowed to read utility bills.',
+      'Utility clauses do not affect monthly housing costs.',
+    ],
+    correctIndex: 0,
+    explanation:
+        'Hidden separate charges for water, trash, or society maintenance can significantly increase your real monthly cost.',
+  ),
+  QuizQuestion(
+    id: 'q12',
+    topicId: 'lease-essentials',
+    category: LegalCategory.leaseAndAgreements,
+    question:
+        'What does an automatic renewal clause in a fixed-term lease typically mean?',
+    options: [
+      'Rent drops by half automatically every year.',
+      'The lease continues for another term unless you give written notice within the deadline.',
+      'You can leave anytime with zero notice.',
+      'The landlord must repaint every six months.',
+    ],
+    correctIndex: 1,
+    explanation:
+        'Missing an auto-renewal opt-out deadline can lock you into an unintended extra month or full lease term.',
+  ),
+  QuizQuestion(
+    id: 'q13',
+    topicId: 'verbal-vs-written',
+    category: LegalCategory.leaseAndAgreements,
+    question:
+        'If a printed lease has blank fields for deposit amount or move-in date, what should you do before signing?',
+    options: [
+      'Sign quickly and fill them in later from memory.',
+      'Fill in every blank clearly or cross out unused fields before both parties sign.',
+      'Leave them blank so the landlord can decide next year.',
+      'Take no copy of the agreement.',
+    ],
+    correctIndex: 1,
+    explanation:
+        'Completed, unambiguous fields prevent later disagreements or unauthorized additions to the signed document.',
+  ),
+  QuizQuestion(
+    id: 'q14',
+    topicId: 'verbal-vs-written',
+    category: LegalCategory.leaseAndAgreements,
+    question:
+        'What does "joint and several liability" mean when two roommates sign one shared lease?',
+    options: [
+      'Each roommate only owes half even if the other leaves.',
+      'Each roommate can legally be held responsible for the entire rent if the other defaults.',
+      'Only the older roommate has to pay rent.',
+      'Deposits cannot be collected from roommates.',
+    ],
+    correctIndex: 1,
+    explanation:
+        'Under joint and several liability, the landlord may recover the full unpaid rent from any co-tenant on the lease.',
+  ),
+  QuizQuestion(
+    id: 'q15',
+    topicId: 'deposit-rules',
+    category: LegalCategory.securityDeposits,
+    question:
+        'How is a refundable security deposit different from advance rent?',
+    options: [
+      'There is no difference; landlords always keep both.',
+      'A security deposit is held for unpaid rent or damage beyond normal wear and returned after move-out.',
+      'Advance rent is only for commercial shops.',
+      'Security deposits can never be documented with receipts.',
+    ],
+    correctIndex: 1,
+    explanation:
+        'Labeling a payment specifically as a refundable security deposit protects your right to an accounting and refund.',
+  ),
+  QuizQuestion(
+    id: 'q16',
+    topicId: 'deposit-rules',
+    category: LegalCategory.securityDeposits,
+    question:
+        'When a landlord deducts money from your security deposit for alleged damage, what should they generally provide?',
+    options: [
+      'A verbal estimate with no explanation.',
+      'An itemized written statement showing each deduction and supporting repair bills or invoices.',
+      'A random lump sum rounded to the full deposit.',
+      'Nothing at all.',
+    ],
+    correctIndex: 1,
+    explanation:
+        'Itemized statements and receipts let you verify that deductions reflect actual, reasonable repair costs.',
+  ),
+  QuizQuestion(
+    id: 'q17',
+    topicId: 'move-out-inspection',
+    category: LegalCategory.securityDeposits,
+    question:
+        'When is the best time to take baseline condition photos of a rented apartment?',
+    options: [
+      'Six months after moving in.',
+      'On move-in day before unpacking furniture, plus a final set at move-out.',
+      'Only after the landlord withholds your deposit.',
+      'Photos are never useful in tenancy disputes.',
+    ],
+    correctIndex: 1,
+    explanation:
+        'Move-in photos establish the starting condition so you are not charged for pre-existing scratches or cracks.',
+  ),
+  QuizQuestion(
+    id: 'q18',
+    topicId: 'move-out-inspection',
+    category: LegalCategory.securityDeposits,
+    question:
+        'Which item is MOST likely considered normal wear and tear rather than chargeable damage?',
+    options: [
+      'A large hole punched in a bedroom wall.',
+      'Minor scuffs on hallway paint after two years of ordinary living.',
+      'A shattered bathroom mirror caused by a dropped object.',
+      'Unauthorized bright-red paint on living room walls.',
+    ],
+    correctIndex: 1,
+    explanation:
+        'Gradual scuffs and light aging from everyday living are normal wear and tear, not tenant-caused damage.',
+  ),
+  QuizQuestion(
+    id: 'q19',
+    topicId: 'rent-receipts',
+    category: LegalCategory.rentAndIncreases,
+    question:
+        'Which details make a bank transfer or UPI rent payment record easiest to verify later?',
+    options: [
+      'Sending money with a blank note.',
+      'Adding the rental month, unit address, and tenant name in the payment remark.',
+      'Splitting payments across random third-party accounts.',
+      'Deleting transaction screenshots every month.',
+    ],
+    correctIndex: 1,
+    explanation:
+        'A clear remark links each transaction ID directly to the month and apartment covered.',
+  ),
+  QuizQuestion(
+    id: 'q20',
+    topicId: 'rent-receipts',
+    category: LegalCategory.rentAndIncreases,
+    question:
+        'What is a grace period in a rental agreement?',
+    options: [
+      'A free month of rent every year.',
+      'A short window after the due date (often 3–5 days) before a late fee can be charged.',
+      'The landlord’s right to enter without notice.',
+      'A penalty for paying rent early.',
+    ],
+    correctIndex: 1,
+    explanation:
+        'Checking your grace period prevents surprise late fees when bank transfers take an extra day to clear.',
+  ),
+  QuizQuestion(
+    id: 'q21',
+    topicId: 'rent-increases',
+    category: LegalCategory.rentAndIncreases,
+    question:
+        'For a month-to-month tenancy or renewal, what do landlords generally owe before raising the rent?',
+    options: [
+      'Advance written notice (commonly 30–60 days depending on local law).',
+      'No notice at all.',
+      'A verbal comment after the new month begins.',
+      'Retroactive billing for the previous year.',
+    ],
+    correctIndex: 0,
+    explanation:
+        'Advance written notice gives tenants time to budget, negotiate, or give move-out notice instead.',
+  ),
+  QuizQuestion(
+    id: 'q22',
+    topicId: 'rent-increases',
+    category: LegalCategory.rentAndIncreases,
+    question:
+        'A landlord hikes rent sharply right after you report a dangerous wiring fault in writing. What concern does this raise?',
+    options: [
+      'Standard preventive maintenance.',
+      'Potential unlawful retaliation for asserting tenant rights.',
+      'Automatic lease extension.',
+      'Normal wear and tear.',
+    ],
+    correctIndex: 1,
+    explanation:
+        'Retaliatory rent increases or threats aimed at punishing tenants for safety complaints are widely restricted.',
+  ),
+  QuizQuestion(
+    id: 'q23',
+    topicId: 'habitability-repairs',
+    category: LegalCategory.repairsAndPrivacy,
+    question:
+        'Which issue falls squarely under a landlord’s habitability and essential-repair duty?',
+    options: [
+      'Choosing new decorative throw pillows.',
+      'Fixing a burst main water pipe or non-working exterior door lock.',
+      'Buying groceries for the tenant.',
+      'Cleaning the tenant’s personal dishes.',
+    ],
+    correctIndex: 1,
+    explanation:
+        'Essential utilities, safe plumbing, electrical systems, and secure locks are core habitability obligations.',
+  ),
+  QuizQuestion(
+    id: 'q24',
+    topicId: 'habitability-repairs',
+    category: LegalCategory.repairsAndPrivacy,
+    question:
+        'What should you do if you notice a slow water leak under the kitchen sink?',
+    options: [
+      'Ignore it until you move out.',
+      'Report it promptly in writing with photos so it can be repaired before causing major damage.',
+      'Pour concrete into the cabinet.',
+      'Cancel your rent payments without telling the landlord.',
+    ],
+    correctIndex: 1,
+    explanation:
+        'Early written reporting helps limit damage and protects you from blame for delayed notification.',
+  ),
+  QuizQuestion(
+    id: 'q25',
+    topicId: 'landlord-entry-privacy',
+    category: LegalCategory.repairsAndPrivacy,
+    question:
+        'What does the tenant’s right to "quiet enjoyment" protect?',
+    options: [
+      'The right to live peacefully without unannounced landlord drop-ins or harassment.',
+      'The right to make unlimited noise at 3 AM.',
+      'The right to stop paying agreed rent.',
+      'The right to ignore all repair access requests permanently.',
+    ],
+    correctIndex: 0,
+    explanation:
+        'Quiet enjoyment protects your privacy and peaceful possession of the rented home.',
+  ),
+  QuizQuestion(
+    id: 'q26',
+    topicId: 'landlord-entry-privacy',
+    category: LegalCategory.repairsAndPrivacy,
+    question:
+        'If a proposed routine inspection time conflicts with your work schedule, what is the best response?',
+    options: [
+      'Change the locks without telling anyone.',
+      'Politely reply in writing proposing an alternate daytime window.',
+      'Refuse all entry permanently.',
+      'Ignore all messages from the landlord.',
+    ],
+    correctIndex: 1,
+    explanation:
+        'Polite written rescheduling documents cooperation while preserving your privacy boundary.',
+  ),
+  QuizQuestion(
+    id: 'q27',
+    topicId: 'termination-notice',
+    category: LegalCategory.noticeAndEviction,
+    question:
+        'Why is it important to send your move-out notice in writing through an agreed channel?',
+    options: [
+      'It creates verifiable proof of the exact date notice was given.',
+      'Written notices are invalid in tenancy law.',
+      'It cancels your utility accounts automatically.',
+      'It allows staying for free after the move-out date.',
+    ],
+    correctIndex: 0,
+    explanation:
+        'Written notice with a timestamp prevents disputes over whether notice met the contract deadline.',
+  ),
+  QuizQuestion(
+    id: 'q28',
+    topicId: 'termination-notice',
+    category: LegalCategory.noticeAndEviction,
+    question:
+        'On handover day when moving out, what should you collect after returning all keys and remotes?',
+    options: [
+      'Nothing—just leave keys with a stranger.',
+      'A signed or written key-return receipt stating the exact handover date.',
+      'A blank check from the landlord.',
+      'An unsigned verbal promise.',
+    ],
+    correctIndex: 1,
+    explanation:
+        'A key-handover receipt proves when your occupancy ended and starts any deposit-refund timeline.',
+  ),
+  QuizQuestion(
+    id: 'q29',
+    topicId: 'eviction-protections',
+    category: LegalCategory.noticeAndEviction,
+    question:
+        'What is a "Cure or Quit" notice?',
+    options: [
+      'An immediate police lockout order.',
+      'A formal written notice giving a set period to fix a lease violation or vacate.',
+      'A receipt proving your security deposit was refunded.',
+      'A landlord’s permission to sublet the unit.',
+    ],
+    correctIndex: 1,
+    explanation:
+        'A cure-or-quit notice is a preliminary warning giving you a chance to resolve the issue before any court filing.',
+  ),
+  QuizQuestion(
+    id: 'q30',
+    topicId: 'eviction-protections',
+    category: LegalCategory.noticeAndEviction,
+    question:
+        'What should you do if you ever receive a formal court summons regarding your tenancy?',
+    options: [
+      'Ignore it and hope it disappears.',
+      'Read it carefully, attend the hearing on time, and contact local legal aid if needed.',
+      'Throw away all rent receipts and messages.',
+      'Cut off the building utilities in protest.',
+    ],
+    correctIndex: 1,
+    explanation:
+        'Ignoring a summons can result in a default judgment; attending with your written records protects your rights.',
+  ),
 ];
 
 /// Quick-reference glossary terms and legal concepts.

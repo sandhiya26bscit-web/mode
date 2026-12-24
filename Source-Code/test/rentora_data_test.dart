@@ -40,10 +40,17 @@ void main() {
       final topicIds = kRentoraTopics.map((t) => t.id).toSet();
       final questionIds = kRentoraQuizQuestions.map((q) => q.id).toSet();
       expect(questionIds.length, kRentoraQuizQuestions.length);
+      expect(kRentoraQuizQuestions.length, greaterThanOrEqualTo(30));
+
+      for (final category in LegalCategory.values) {
+        final count =
+            kRentoraQuizQuestions.where((q) => q.category == category).length;
+        expect(count, greaterThanOrEqualTo(6));
+      }
 
       for (final q in kRentoraQuizQuestions) {
         expect(topicIds.contains(q.topicId), isTrue);
-        expect(q.options.length, greaterThanOrEqualTo(2));
+        expect(q.options.length, greaterThanOrEqualTo(4));
         expect(q.correctIndex, inInclusiveRange(0, q.options.length - 1));
         expect(q.explanation.trim(), isNotEmpty);
       }
