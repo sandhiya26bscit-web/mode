@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [85c305c] - 2026-12-24 15:03:59 IST
+
+- **Progression**: `7662520` --> `18f55b2` --> `85c305c`
+- **Old Commit Hash**: `7662520` (changelog commit: `18f55b2`)
+- **New Commit Hash**: `85c305c`
+- **Timestamp (IST)**: `2026-12-24 15:03:59 IST`
+- **Commit Message**: `add tenant rights module`
+
+### Progression Summary
+Added `tenant_rights_data.dart` (`TenantRightItem`, `kTenantRightsOverviewText`, `kTenantRightsList`, `kTenantResponsibilitiesList`).
+Created `TenantRightsScreen` (`Source-Code/lib/screens/tenant_rights_screen.dart`) explaining tenant rights and responsibilities in simple language with practical examples.
+Wired `Tenant Rights Guide` entry cards into `HomeScreen` and `TopicsScreen`, and verified with `flutter analyze` (0 issues) and `flutter test` (15/15 tests passing).
+
+### Keylogger Report
+`Common-Template/setup/keylogger/Windows/logs/2026-12-24__14-24-42.log` (2,336 bytes) records the session activity in VS Code and Chrome; `2026-12-24__15-00-00.log` (0 bytes) is the new hourly log.
+No new log file was created in root `setup/keylogger/Windows/logs/` while `klog_main.exe` runs from `Common-Template/`.
+All staged changes in `Source-Code/` match the requested tenant rights module and its tests.
+
+---
+
 ## [7662520] - 2026-12-24 14:57:51 IST
 
 - **Progression**: `f922cbb` --> `229c89d` --> `7662520`
