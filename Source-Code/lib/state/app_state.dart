@@ -12,6 +12,8 @@ class AppState extends ChangeNotifier {
   }
 
   static const _keyThemeMode = 'rentora_theme_mode';
+  static const _keyUserName = 'rentora_user_name';
+  static const _keyUserEmail = 'rentora_user_email';
   static const _keyBookmarks = 'rentora_bookmarks';
   static const _keyBookmarkedModules = 'rentora_bookmarked_modules';
   static const _keyCompletedTopics = 'rentora_completed_topics';
@@ -23,6 +25,8 @@ class AppState extends ChangeNotifier {
   final SharedPreferences _prefs;
 
   ThemeMode _themeMode = ThemeMode.system;
+  String _userName = 'Tenant Learner';
+  String _userEmail = 'tenant@rentora.local';
   Set<String> _bookmarkedTopicIds = <String>{};
   Set<String> _bookmarkedModuleIds = <String>{};
   Set<String> _completedTopicIds = <String>{};
@@ -38,6 +42,8 @@ class AppState extends ChangeNotifier {
   }
 
   ThemeMode get themeMode => _themeMode;
+  String get userName => _userName;
+  String get userEmail => _userEmail;
   Set<String> get bookmarkedTopicIds => Set<String>.unmodifiable(_bookmarkedTopicIds);
   Set<String> get bookmarkedModuleIds => Set<String>.unmodifiable(_bookmarkedModuleIds);
   Set<String> get completedTopicIds => Set<String>.unmodifiable(_completedTopicIds);
@@ -95,6 +101,21 @@ class AppState extends ChangeNotifier {
       _bookmarkedModuleIds.contains(moduleId);
   bool isCompleted(String topicId) => _completedTopicIds.contains(topicId);
   bool isChecklistChecked(String itemId) => _checkedChecklistIds.contains(itemId);
+
+  /// Saves user display name and email offline.
+  Future<void> updateUserProfile({
+    required String name,
+    required String email,
+  }) async {
+    final trimmedName = name.trim();
+    final trimmedEmail = email.trim();
+    _userName = trimmedName.isEmpty ? 'Tenant Learner' : trimmedName;
+    _userEmail =
+        trimmedEmail.isEmpty ? 'tenant@rentora.local' : trimmedEmail;
+    notifyListeners();
+    await _prefs.setString(_keyUserName, _userName);
+    await _prefs.setString(_keyUserEmail, _userEmail);
+  }
 
   /// Cycles between light and dark theme based on current brightness.
   Future<void> toggleTheme(Brightness currentBrightness) async {
@@ -183,6 +204,8 @@ class AppState extends ChangeNotifier {
       (mode) => mode.name == storedTheme,
       orElse: () => ThemeMode.system,
     );
+    _userName = _prefs.getString(_keyUserName) ?? 'Tenant Learner';
+    _userEmail = _prefs.getString(_keyUserEmail) ?? 'tenant@rentora.local';
     _bookmarkedTopicIds =
         (_prefs.getStringList(_keyBookmarks) ?? const <String>[]).toSet();
     _bookmarkedModuleIds =

@@ -6,8 +6,9 @@ import '../theme/app_theme.dart';
 import '../widgets/learning_progress_card.dart';
 import 'legal_references_screen.dart';
 import 'reference_screen.dart';
+import 'topic_detail_screen.dart';
 
-/// Profile screen displaying learner progress, appearance settings, legal reference, and reset.
+/// User profile screen displaying user details, quiz scores, bookmarks, and learning progress.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, required this.appState});
 
@@ -22,6 +23,23 @@ class ProfileScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _showEditProfileDialog(BuildContext context) async {
+    final result = await showDialog<({String name, String email})>(
+      context: context,
+      builder: (_) => _EditProfileDialog(
+        initialName: appState.userName,
+        initialEmail: appState.userEmail,
+      ),
+    );
+
+    if (result != null) {
+      await appState.updateUserProfile(
+        name: result.name,
+        email: result.email,
+      );
+    }
   }
 
   Future<void> _confirmReset(BuildContext context) async {
@@ -59,6 +77,13 @@ class ProfileScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: appState,
       builder: (context, _) {
+        final savedTopics = appState.bookmarkedTopics;
+        final savedModules = appState.bookmarkedModules;
+        final totalBookmarks = appState.totalBookmarksCount;
+        final lastScoreLabel = appState.lastQuizScore == null
+            ? '—'
+            : '${appState.lastQuizScore}/${kRentoraQuizQuestions.length}';
+
         return ListView(
           padding: const EdgeInsets.fromLTRB(
             AppTokens.spaceLg,
@@ -88,18 +113,23 @@ class ProfileScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Tenant Learner',
+                            appState.userName,
                             style: theme.textTheme.titleMedium,
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Offline Legal Awareness Profile',
+                            appState.userEmail,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colors.onSurfaceVariant,
                             ),
                           ),
                         ],
                       ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.edit_outlined),
+                      tooltip: 'Edit profile',
+                      onPressed: () => _showEditProfileDialog(context),
                     ),
                   ],
                 ),
@@ -108,6 +138,145 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: AppTokens.spaceMd),
             LearningProgressCard(appState: appState),
             const SizedBox(height: AppTokens.spaceMd),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(AppTokens.spaceLg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.emoji_events_rounded,
+                          size: 18,
+                          color: colors.primary,
+                        ),
+                        const SizedBox(width: AppTokens.spaceSm),
+                        Text(
+                          'Quiz Scores',
+                          style: theme.textTheme.titleSmall,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppTokens.spaceMd),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _MetricBox(
+                            value:
+                                '${appState.bestQuizScore}/${kRentoraQuizQuestions.length}',
+                            label: 'Best Score',
+                          ),
+                        ),
+                        const SizedBox(width: AppTokens.spaceSm),
+                        Expanded(
+                          child: _MetricBox(
+                            value: lastScoreLabel,
+                            label: 'Last Score',
+                          ),
+                        ),
+                        const SizedBox(width: AppTokens.spaceSm),
+                        Expanded(
+                          child: _MetricBox(
+                            value: '${appState.quizAttempts}',
+                            label: 'Attempts',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: AppTokens.spaceMd),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(AppTokens.spaceLg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.bookmark_rounded,
+                          size: 18,
+                          color: colors.primary,
+                        ),
+                        const SizedBox(width: AppTokens.spaceSm),
+                        Text(
+                          'Saved Bookmarks',
+                          style: theme.textTheme.titleSmall,
+                        ),
+                        const Spacer(),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.primaryContainer,
+                            borderRadius:
+                                BorderRadius.circular(AppTokens.radiusPill),
+                          ),
+                          child: Text(
+                            '$totalBookmarks',
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: colors.onPrimaryContainer,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppTokens.spaceSm),
+                    if (totalBookmarks == 0)
+                      Text(
+                        'No saved bookmarks yet. Bookmark topics or modules to access them here.',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      )
+                    else ...[
+                      for (final module in savedModules.take(2))
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          dense: true,
+                          leading: Icon(module.icon, color: colors.primary),
+                          title: Text(module.title),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: module.screenBuilder,
+                              ),
+                            );
+                          },
+                        ),
+                      for (final topic in savedTopics.take(2))
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          dense: true,
+                          leading:
+                              Icon(topic.category.icon, color: colors.primary),
+                          title: Text(topic.title),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => TopicDetailScreen(
+                                  topic: topic,
+                                  appState: appState,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: AppTokens.spaceMd),
             Row(
               children: [
                 Expanded(
@@ -115,27 +284,6 @@ class ProfileScreen extends StatelessWidget {
                     icon: Icons.menu_book_rounded,
                     value: '${appState.completedCount}/${appState.totalTopics}',
                     label: 'Lessons Read',
-                  ),
-                ),
-                const SizedBox(width: AppTokens.spaceMd),
-                Expanded(
-                  child: _ProfileStat(
-                    icon: Icons.emoji_events_rounded,
-                    value:
-                        '${appState.bestQuizScore}/${kRentoraQuizQuestions.length}',
-                    label: 'Best Quiz',
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppTokens.spaceMd),
-            Row(
-              children: [
-                Expanded(
-                  child: _ProfileStat(
-                    icon: Icons.bookmark_rounded,
-                    value: '${appState.totalBookmarksCount}',
-                    label: 'Bookmarks',
                   ),
                 ),
                 const SizedBox(width: AppTokens.spaceMd),
@@ -234,6 +382,116 @@ class ProfileScreen extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+class _EditProfileDialog extends StatefulWidget {
+  const _EditProfileDialog({
+    required this.initialName,
+    required this.initialEmail,
+  });
+
+  final String initialName;
+  final String initialEmail;
+
+  @override
+  State<_EditProfileDialog> createState() => _EditProfileDialogState();
+}
+
+class _EditProfileDialogState extends State<_EditProfileDialog> {
+  late final TextEditingController _nameController;
+  late final TextEditingController _emailController;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(text: widget.initialName);
+    _emailController = TextEditingController(text: widget.initialEmail);
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Edit Profile'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _nameController,
+            decoration: const InputDecoration(
+              labelText: 'Full Name',
+              prefixIcon: Icon(Icons.person_outline_rounded),
+            ),
+            textCapitalization: TextCapitalization.words,
+          ),
+          const SizedBox(height: AppTokens.spaceMd),
+          TextField(
+            controller: _emailController,
+            decoration: const InputDecoration(
+              labelText: 'Email Address',
+              prefixIcon: Icon(Icons.email_outlined),
+            ),
+            keyboardType: TextInputType.emailAddress,
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(
+            (name: _nameController.text, email: _emailController.text),
+          ),
+          child: const Text('Save'),
+        ),
+      ],
+    );
+  }
+}
+
+class _MetricBox extends StatelessWidget {
+  const _MetricBox({
+    required this.value,
+    required this.label,
+  });
+
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerHighest.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+      ),
+      child: Column(
+        children: [
+          Text(value, style: theme.textTheme.titleMedium),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

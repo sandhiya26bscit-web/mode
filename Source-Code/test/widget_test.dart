@@ -173,13 +173,13 @@ void main() {
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('Tenant Learner'), findsOneWidget);
-    expect(find.text('Legal Reference & Red Flags'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('Legal Reference & Red Flags'),
-      150,
+      200,
       scrollable: find.byType(Scrollable).first,
     );
+    expect(find.text('Legal Reference & Red Flags'), findsOneWidget);
     await Scrollable.ensureVisible(
       tester.element(find.text('Legal Reference & Red Flags')),
       alignment: 0.5,
@@ -768,5 +768,58 @@ void main() {
     await tester.pumpAndSettle();
     expect(appState.checklistCompletedCount, 0);
     expect(find.text('Checklist (0/$totalChecklist)'), findsOneWidget);
+  });
+
+  testWidgets('User profile displays details, quiz scores, bookmarks, and learning progress',
+      (tester) async {
+    final appState = await createCleanState();
+    await appState.recordQuizResult(24);
+    await appState.toggleBookmark('lease-essentials');
+    await appState.toggleCompleted('lease-essentials');
+    await appState.toggleCompleted('deposit-rules');
+
+    await tester.pumpWidget(RentoraApp(appState: appState));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tenant Learner'), findsOneWidget);
+    expect(find.text('tenant@rentora.local'), findsOneWidget);
+    expect(find.text('Learning Progress'), findsOneWidget);
+    expect(find.text('2 of 10 lessons completed'), findsOneWidget);
+    expect(find.text('20%'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Quiz Scores'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Quiz Scores'), findsOneWidget);
+    expect(find.text('24/30'), findsWidgets);
+    expect(find.text('Best Score'), findsOneWidget);
+    expect(find.text('Last Score'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Saved Bookmarks'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Saved Bookmarks'), findsOneWidget);
+    expect(find.text('Reading Lease Clauses Before Signing'), findsOneWidget);
+
+    // Edit user details and verify update
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 1000));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Edit profile'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).first, 'Sandhiya VR');
+    await tester.enterText(find.byType(TextField).last, 'sandhiya@example.com');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sandhiya VR'), findsOneWidget);
+    expect(find.text('sandhiya@example.com'), findsOneWidget);
   });
 }

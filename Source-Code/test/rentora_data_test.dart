@@ -429,5 +429,26 @@ void main() {
       expect(reloaded.rentalChecklistCompletedCount, 0);
       expect(reloaded.movingOutChecklistCompletedCount, 0);
     });
+
+    test('persists user profile name and email locally', () async {
+      final state = await AppState.load();
+      expect(state.userName, 'Tenant Learner');
+      expect(state.userEmail, 'tenant@rentora.local');
+
+      await state.updateUserProfile(
+        name: 'Sandhiya VR',
+        email: 'sandhiya@example.com',
+      );
+      expect(state.userName, 'Sandhiya VR');
+      expect(state.userEmail, 'sandhiya@example.com');
+
+      final reloaded = await AppState.load();
+      expect(reloaded.userName, 'Sandhiya VR');
+      expect(reloaded.userEmail, 'sandhiya@example.com');
+
+      await reloaded.updateUserProfile(name: '   ', email: '');
+      expect(reloaded.userName, 'Tenant Learner');
+      expect(reloaded.userEmail, 'tenant@rentora.local');
+    });
   });
 }
