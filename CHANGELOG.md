@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [9b99aa9] - 2026-12-24 20:30:24 IST
+
+- **Progression**: `8ce5f51` --> `ded928b` --> `9b99aa9`
+- **Old Commit Hash**: `8ce5f51` (changelog commit: `ded928b`)
+- **New Commit Hash**: `9b99aa9`
+- **Timestamp (IST)**: `2026-12-24 20:30:24 IST`
+- **Commit Message**: `add rental checklists`
+
+### Progression Summary
+Added `kMovingOutChecklist` (6 items) alongside `kMoveInChecklist` (8 items) in `Source-Code/lib/data/rentora_data.dart`.
+Added `rentalChecklistCompletedCount`, `movingOutChecklistCompletedCount`, `totalChecklistCount`, `checklistProgressRatio`, and `clearChecklist()` to `AppState` (`Source-Code/lib/state/app_state.dart`).
+Updated `SavedScreen` with separate interactive **Rental Checklist** and **Moving-Out Checklist** sections, progress bar, saved checkbox states, and a **Reset** action, updated `ProfileScreen` checklist total (`X/14`), and verified with `flutter analyze` (0 issues) and `flutter test` (33/33 passing).
+
+### Keylogger Report
+`Common-Template/setup/keylogger/Windows/logs/2026-12-24__19-53-58.log` (391 bytes) is the latest non-empty session log; `2026-12-24__20-01-30.log` (0 bytes) is the current active log file.
+No new log file was created in root `setup/keylogger/Windows/logs/` while `klog_main.exe` runs from `Common-Template/`.
+All staged changes in `Source-Code/` match the requested interactive rental and moving-out checklists and their tests.
+
+---
+
 ## [8ce5f51] - 2026-12-24 20:10:34 IST
 
 - **Progression**: `46c8be8` --> `7908636` --> `8ce5f51`
