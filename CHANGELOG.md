@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [d52e65f] - 2026-12-24 15:25:00 IST
+
+- **Progression**: `85c305c` --> `0e7a9e5` --> `d52e65f`
+- **Old Commit Hash**: `85c305c` (changelog commit: `0e7a9e5`)
+- **New Commit Hash**: `d52e65f`
+- **Timestamp (IST)**: `2026-12-24 15:25:00 IST`
+- **Commit Message**: `add landlord responsibilities`
+
+### Progression Summary
+Added `landlord_responsibilities_data.dart` (`LandlordDutyItem`, `kLandlordOverviewText`, `kLandlordDutiesList`, `kLandlordMaintenanceList`).
+Created `LandlordResponsibilitiesScreen` (`Source-Code/lib/screens/landlord_responsibilities_screen.dart`) explaining landlord duties, property care, and maintenance with practical examples.
+Wired `Landlord Responsibilities Guide` entry cards into `HomeScreen` and `TopicsScreen`, and verified with `flutter analyze` (0 issues) and `flutter test` (17/17 tests passing).
+
+### Keylogger Report
+`Common-Template/setup/keylogger/Windows/logs/2026-12-24__14-24-42.log` (2,336 bytes) remains the latest non-empty session log; `2026-12-24__15-00-00.log` (0 bytes) is the current hourly log.
+No new log file was created in root `setup/keylogger/Windows/logs/` while `klog_main.exe` runs from `Common-Template/`.
+All staged changes in `Source-Code/` match the requested landlord responsibilities module and its tests.
+
+---
+
 ## [85c305c] - 2026-12-24 15:03:59 IST
 
 - **Progression**: `7662520` --> `18f55b2` --> `85c305c`
