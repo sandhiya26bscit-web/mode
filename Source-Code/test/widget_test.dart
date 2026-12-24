@@ -35,6 +35,11 @@ void main() {
     expect(find.text('Legal Awareness'), findsOneWidget);
     expect(find.text('Welcome to Rentora'), findsOneWidget);
     expect(find.text('0 / ${kRentoraTopics.length}'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Featured Topics'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Featured Topics'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Learning Guides'),
@@ -55,11 +60,17 @@ void main() {
 
     await tester.tap(find.byTooltip('Clear search'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Featured Topics'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Featured Topics'), findsOneWidget);
 
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -150));
+    final firstTopic = find.text('Reading Lease Clauses Before Signing').first;
+    await tester.ensureVisible(firstTopic);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Reading Lease Clauses Before Signing').first);
+    await tester.tap(firstTopic);
     await tester.pumpAndSettle();
 
     expect(find.text('Key Legal Points (Plain English)'), findsOneWidget);
@@ -73,6 +84,8 @@ void main() {
     expect(find.text('Completed'), findsWidgets);
 
     await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 800));
     await tester.pumpAndSettle();
     expect(find.text('1 / ${kRentoraTopics.length}'), findsOneWidget);
 
@@ -243,5 +256,46 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Wear & Tear vs. Deductions'), findsOneWidget);
+  });
+
+  testWidgets('Rent payments section covers due dates, receipts, payment methods, and late payments',
+      (tester) async {
+    final appState = await createCleanState();
+    await tester.pumpWidget(RentoraApp(appState: appState));
+    await tester.pumpAndSettle();
+
+    await scrollAndTap(tester, find.text('Rent Payments Guide').first);
+
+    expect(find.text('Rent Payments'), findsOneWidget);
+    expect(find.text('Rent Payments & Receipts'), findsOneWidget);
+    expect(find.text('Due Dates & Grace Periods'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Rent Receipts & Proof'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Rent Receipts & Proof'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Payment Methods & Safety'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Payment Methods & Safety'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Late Payments & Fee Rules'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Late Payments & Fee Rules'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Sample Payment Records'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Sample Payment Records'), findsOneWidget);
   });
 }

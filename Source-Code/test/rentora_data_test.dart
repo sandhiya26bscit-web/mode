@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:rentora/data/rent_payments_data.dart';
 import 'package:rentora/data/rental_agreements_data.dart';
 import 'package:rentora/data/rentora_data.dart';
 import 'package:rentora/data/security_deposits_data.dart';
@@ -98,6 +99,31 @@ void main() {
       for (final item in kDeductionComparisons) {
         expect(item.normalWear.trim(), isNotEmpty);
         expect(item.chargeableDamage.trim(), isNotEmpty);
+      }
+    });
+
+    test('rent payments module covers due dates, receipts, methods, and late payments', () {
+      expect(kRentPaymentOverviewText.trim(), isNotEmpty);
+      expect(
+        kRentPaymentSections.map((s) => s.id).toSet().length,
+        kRentPaymentSections.length,
+      );
+      expect(kRentPaymentSections.length, 4);
+      for (final section in kRentPaymentSections) {
+        expect(section.title.trim(), isNotEmpty);
+        expect(section.summary.trim(), isNotEmpty);
+        expect(section.keyPoints, isNotEmpty);
+        expect(section.practicalTip.trim(), isNotEmpty);
+      }
+
+      expect(
+        kPaymentRecordExamples.map((e) => e.id).toSet().length,
+        kPaymentRecordExamples.length,
+      );
+      for (final example in kPaymentRecordExamples) {
+        expect(example.method.trim(), isNotEmpty);
+        expect(example.sampleNote.trim(), isNotEmpty);
+        expect(example.whyItHelps.trim(), isNotEmpty);
       }
     });
   });

@@ -5,6 +5,7 @@ import '../models/legal_topic.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/topic_card.dart';
+import 'rent_payments_screen.dart';
 import 'rental_agreements_screen.dart';
 import 'security_deposits_screen.dart';
 import 'topic_detail_screen.dart';
@@ -92,6 +93,26 @@ class _TopicsScreenState extends State<TopicsScreen> {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const SecurityDepositsScreen(),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: AppTokens.spaceMd),
+            Card(
+              color: colors.primaryContainer.withValues(alpha: 0.38),
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                leading: Icon(Icons.payments_rounded, color: colors.primary),
+                title: const Text('Rent Payments Guide'),
+                subtitle: const Text(
+                  'Due dates, receipts, payment methods & late fees',
+                ),
+                trailing: Icon(Icons.arrow_forward_rounded, color: colors.primary),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const RentPaymentsScreen(),
                     ),
                   );
                 },
