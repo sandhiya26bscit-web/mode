@@ -4,29 +4,22 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/rentora_data.dart';
 import '../data/topic_search.dart';
 import '../models/legal_topic.dart';
+import '../services/local_storage_service.dart';
 
-/// Persists Rentora bookmarks, lesson completion, checklist items, quiz stats, and theme mode.
+/// Persists Rentora bookmarks, lesson completion, checklist items, quiz stats,
+/// and user preferences through [LocalStorageService].
 class AppState extends ChangeNotifier {
-  AppState(this._prefs) {
-    _loadFromPrefs();
+  AppState(SharedPreferences prefs) : this.fromStorage(LocalStorageService(prefs));
+
+  AppState.fromStorage(this._storage) {
+    _loadFromStorage();
   }
 
-  static const _keyThemeMode = 'rentora_theme_mode';
-  static const _keyUserName = 'rentora_user_name';
-  static const _keyUserEmail = 'rentora_user_email';
-  static const _keyBookmarks = 'rentora_bookmarks';
-  static const _keyBookmarkedModules = 'rentora_bookmarked_modules';
-  static const _keyCompletedTopics = 'rentora_completed_topics';
-  static const _keyChecklist = 'rentora_checklist';
-  static const _keyBestScore = 'rentora_best_quiz_score';
-  static const _keyLastScore = 'rentora_last_quiz_score';
-  static const _keyQuizAttempts = 'rentora_quiz_attempts';
-
-  final SharedPreferences _prefs;
+  final LocalStorageService _storage;
 
   ThemeMode _themeMode = ThemeMode.system;
-  String _userName = 'Tenant Learner';
-  String _userEmail = 'tenant@rentora.local';
+  String _userName = LocalStorageService.defaultUserName;
+  String _userEmail = LocalStorageService.defaultUserEmail;
   Set<String> _bookmarkedTopicIds = <String>{};
   Set<String> _bookmarkedModuleIds = <String>{};
   Set<String> _completedTopicIds = <String>{};
@@ -35,10 +28,10 @@ class AppState extends ChangeNotifier {
   int? _lastQuizScore;
   int _quizAttempts = 0;
 
-  /// Loads [SharedPreferences] and creates an initialized [AppState].
+  /// Loads [LocalStorageService] and creates an initialized [AppState].
   static Future<AppState> load() async {
-    final prefs = await SharedPreferences.getInstance();
-    return AppState(prefs);
+    final storage = await LocalStorageService.create();
+    return AppState.fromStorage(storage);
   }
 
   ThemeMode get themeMode => _themeMode;
@@ -51,6 +44,7 @@ class AppState extends ChangeNotifier {
   int get bestQuizScore => _bestQuizScore;
   int? get lastQuizScore => _lastQuizScore;
   int get quizAttempts => _quizAttempts;
+  int get storageVersion => _storage.storageVersion;
 
   int get totalTopics => kRentoraTopics.length;
   int get completedCount => _completedTopicIds.length;
@@ -109,50 +103,65 @@ class AppState extends ChangeNotifier {
   }) async {
     final trimmedName = name.trim();
     final trimmedEmail = email.trim();
-    _userName = trimmedName.isEmpty ? 'Tenant Learner' : trimmedName;
-    _userEmail =
-        trimmedEmail.isEmpty ? 'tenant@rentora.local' : trimmedEmail;
+    _userName =
+        trimmedName.isEmpty ? LocalStorageService.defaultUserName : trimmedName;
+    _userEmail = trimmedEmail.isEmpty
+        ? LocalStorageService.defaultUserEmail
+        : trimmedEmail;
     notifyListeners();
-    await _prefs.setString(_keyUserName, _userName);
-    await _prefs.setString(_keyUserEmail, _userEmail);
+    await _storage.saveUserProfile(name: _userName, email: _userEmail);
+  }
+
+  /// Sets and persists the user's preferred [ThemeMode].
+  Future<void> setThemeMode(ThemeMode mode) async {
+    _themeMode = mode;
+    notifyListeners();
+    await _storage.saveThemeMode(mode);
   }
 
   /// Cycles between light and dark theme based on current brightness.
-  Future<void> toggleTheme(Brightness currentBrightness) async {
-    final nextMode =
-        currentBrightness == Brightness.dark ? ThemeMode.light : ThemeMode.dark;
-    _themeMode = nextMode;
+  Future<void> toggleTheme(Brightness currentBrightness) => setThemeMode(
+        currentBrightness == Brightness.dark ? ThemeMode.light : ThemeMode.dark,
+      );
+
+  Future<void> toggleBookmark(String topicId) async {
+    _toggleInSet(_bookmarkedTopicIds, topicId);
     notifyListeners();
-    await _prefs.setString(_keyThemeMode, nextMode.name);
+    await _storage.saveBookmarkedTopics(_bookmarkedTopicIds);
   }
 
-  Future<void> toggleBookmark(String topicId) =>
-      _toggleSetEntry(_bookmarkedTopicIds, _keyBookmarks, topicId);
-
-  Future<void> toggleModuleBookmark(String moduleId) =>
-      _toggleSetEntry(_bookmarkedModuleIds, _keyBookmarkedModules, moduleId);
+  Future<void> toggleModuleBookmark(String moduleId) async {
+    _toggleInSet(_bookmarkedModuleIds, moduleId);
+    notifyListeners();
+    await _storage.saveBookmarkedModules(_bookmarkedModuleIds);
+  }
 
   /// Removes all saved core topic and learning module bookmarks.
   Future<void> clearAllBookmarks() async {
     _bookmarkedTopicIds.clear();
     _bookmarkedModuleIds.clear();
     notifyListeners();
-    await _prefs.remove(_keyBookmarks);
-    await _prefs.remove(_keyBookmarkedModules);
+    await _storage.clearBookmarks();
   }
 
   /// Clears all saved rental and moving-out checklist ticks.
   Future<void> clearChecklist() async {
     _checkedChecklistIds.clear();
     notifyListeners();
-    await _prefs.remove(_keyChecklist);
+    await _storage.clearChecklist();
   }
 
-  Future<void> toggleCompleted(String topicId) =>
-      _toggleSetEntry(_completedTopicIds, _keyCompletedTopics, topicId);
+  Future<void> toggleCompleted(String topicId) async {
+    _toggleInSet(_completedTopicIds, topicId);
+    notifyListeners();
+    await _storage.saveCompletedTopics(_completedTopicIds);
+  }
 
-  Future<void> toggleChecklistItem(String itemId) =>
-      _toggleSetEntry(_checkedChecklistIds, _keyChecklist, itemId);
+  Future<void> toggleChecklistItem(String itemId) async {
+    _toggleInSet(_checkedChecklistIds, itemId);
+    notifyListeners();
+    await _storage.saveCheckedChecklist(_checkedChecklistIds);
+  }
 
   /// Saves a finished quiz attempt and updates best-score tracking.
   Future<void> recordQuizResult(int score) async {
@@ -162,12 +171,14 @@ class AppState extends ChangeNotifier {
       _bestQuizScore = score;
     }
     notifyListeners();
-    await _prefs.setInt(_keyLastScore, score);
-    await _prefs.setInt(_keyQuizAttempts, _quizAttempts);
-    await _prefs.setInt(_keyBestScore, _bestQuizScore);
+    await _storage.saveQuizStats(
+      bestScore: _bestQuizScore,
+      lastScore: _lastQuizScore,
+      attempts: _quizAttempts,
+    );
   }
 
-  /// Clears stored learning progress while preserving theme preference.
+  /// Clears stored learning progress while preserving user preferences.
   Future<void> resetProgress() async {
     _bookmarkedTopicIds.clear();
     _bookmarkedModuleIds.clear();
@@ -177,46 +188,26 @@ class AppState extends ChangeNotifier {
     _lastQuizScore = null;
     _quizAttempts = 0;
     notifyListeners();
-    await _prefs.remove(_keyBookmarks);
-    await _prefs.remove(_keyBookmarkedModules);
-    await _prefs.remove(_keyCompletedTopics);
-    await _prefs.remove(_keyChecklist);
-    await _prefs.remove(_keyBestScore);
-    await _prefs.remove(_keyLastScore);
-    await _prefs.remove(_keyQuizAttempts);
+    await _storage.clearProgress();
   }
 
-  Future<void> _toggleSetEntry(
-    Set<String> target,
-    String prefsKey,
-    String itemId,
-  ) async {
+  void _toggleInSet(Set<String> target, String itemId) {
     if (!target.add(itemId)) {
       target.remove(itemId);
     }
-    notifyListeners();
-    await _prefs.setStringList(prefsKey, target.toList(growable: false));
   }
 
-  void _loadFromPrefs() {
-    final storedTheme = _prefs.getString(_keyThemeMode);
-    _themeMode = ThemeMode.values.firstWhere(
-      (mode) => mode.name == storedTheme,
-      orElse: () => ThemeMode.system,
-    );
-    _userName = _prefs.getString(_keyUserName) ?? 'Tenant Learner';
-    _userEmail = _prefs.getString(_keyUserEmail) ?? 'tenant@rentora.local';
-    _bookmarkedTopicIds =
-        (_prefs.getStringList(_keyBookmarks) ?? const <String>[]).toSet();
-    _bookmarkedModuleIds =
-        (_prefs.getStringList(_keyBookmarkedModules) ?? const <String>[])
-            .toSet();
-    _completedTopicIds =
-        (_prefs.getStringList(_keyCompletedTopics) ?? const <String>[]).toSet();
-    _checkedChecklistIds =
-        (_prefs.getStringList(_keyChecklist) ?? const <String>[]).toSet();
-    _bestQuizScore = _prefs.getInt(_keyBestScore) ?? 0;
-    _lastQuizScore = _prefs.getInt(_keyLastScore);
-    _quizAttempts = _prefs.getInt(_keyQuizAttempts) ?? 0;
+  void _loadFromStorage() {
+    final data = _storage.loadAll();
+    _themeMode = data.themeMode;
+    _userName = data.userName;
+    _userEmail = data.userEmail;
+    _bookmarkedTopicIds = data.bookmarkedTopicIds;
+    _bookmarkedModuleIds = data.bookmarkedModuleIds;
+    _completedTopicIds = data.completedTopicIds;
+    _checkedChecklistIds = data.checkedChecklistIds;
+    _bestQuizScore = data.bestQuizScore;
+    _lastQuizScore = data.lastQuizScore;
+    _quizAttempts = data.quizAttempts;
   }
 }
