@@ -54,27 +54,60 @@ class _SavedScreenState extends State<SavedScreen> {
                 AppTokens.spaceLg,
                 AppTokens.spaceSm,
               ),
-              child: SizedBox(
-                width: double.infinity,
-                child: SegmentedButton<_SavedTab>(
-                  segments: [
-                    ButtonSegment(
-                      value: _SavedTab.bookmarks,
-                      icon: const Icon(Icons.bookmark_outline_rounded),
-                      label: Text('Bookmarks ($totalBookmarks)'),
-                    ),
-                    ButtonSegment(
-                      value: _SavedTab.checklist,
-                      icon: const Icon(Icons.checklist_rounded),
-                      label: Text(
-                        'Checklist ($checkedCount/$totalChecklist)',
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final textScale =
+                      MediaQuery.textScalerOf(context).scale(14) / 14;
+                  final isCompact = constraints.maxWidth < 400 || textScale > 1.2;
+
+                  return SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<_SavedTab>(
+                      showSelectedIcon: false,
+                      style: ButtonStyle(
+                        padding: WidgetStatePropertyAll(
+                          EdgeInsets.symmetric(
+                            horizontal: isCompact ? 8 : 12,
+                            vertical: 10,
+                          ),
+                        ),
                       ),
+                      segments: [
+                        ButtonSegment(
+                          value: _SavedTab.bookmarks,
+                          icon: isCompact
+                              ? null
+                              : const Icon(
+                                  Icons.bookmark_outline_rounded,
+                                  size: 18,
+                                ),
+                          label: Text(
+                            'Bookmarks ($totalBookmarks)',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        ButtonSegment(
+                          value: _SavedTab.checklist,
+                          icon: isCompact
+                              ? null
+                              : const Icon(
+                                  Icons.checklist_rounded,
+                                  size: 18,
+                                ),
+                          label: Text(
+                            'Checklist ($checkedCount/$totalChecklist)',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                      selected: {_activeTab},
+                      onSelectionChanged: (selection) =>
+                          setState(() => _activeTab = selection.first),
                     ),
-                  ],
-                  selected: {_activeTab},
-                  onSelectionChanged: (selection) =>
-                      setState(() => _activeTab = selection.first),
-                ),
+                  );
+                },
               ),
             ),
             Expanded(
@@ -123,16 +156,19 @@ class _SavedScreenState extends State<SavedScreen> {
                         ),
                       )
                     else ...[
-                      Row(
-                        children: [
-                          Text(
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
                             '$totalBookmarks saved ${totalBookmarks == 1 ? 'item' : 'items'}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.labelLarge?.copyWith(
                               color: colors.onSurfaceVariant,
                             ),
                           ),
-                          const Spacer(),
-                          TextButton.icon(
+                        ),
+                        TextButton.icon(
                             onPressed: () async {
                               await widget.appState.clearAllBookmarks();
                               if (!context.mounted) {
@@ -305,7 +341,8 @@ class _SavedScreenState extends State<SavedScreen> {
                               .isChecklistChecked(kMoveInChecklist[i].id),
                           onChanged: (_) => widget.appState
                               .toggleChecklistItem(kMoveInChecklist[i].id),
-                          title: Row(
+                          title: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Container(
                                 padding: const EdgeInsets.symmetric(
@@ -326,13 +363,11 @@ class _SavedScreenState extends State<SavedScreen> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: AppTokens.spaceSm),
-                              Expanded(
-                                child: Text(
-                                  kMoveInChecklist[i].title,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                              const SizedBox(height: 6),
+                              Text(
+                                kMoveInChecklist[i].title,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ],
@@ -385,7 +420,8 @@ class _SavedScreenState extends State<SavedScreen> {
                               .isChecklistChecked(kMovingOutChecklist[i].id),
                           onChanged: (_) => widget.appState
                               .toggleChecklistItem(kMovingOutChecklist[i].id),
-                          title: Row(
+                          title: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Container(
                                 padding: const EdgeInsets.symmetric(
@@ -406,13 +442,11 @@ class _SavedScreenState extends State<SavedScreen> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: AppTokens.spaceSm),
-                              Expanded(
-                                child: Text(
-                                  kMovingOutChecklist[i].title,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                              const SizedBox(height: 6),
+                              Text(
+                                kMovingOutChecklist[i].title,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ],

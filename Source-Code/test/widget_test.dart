@@ -738,6 +738,8 @@ void main() {
       find.text('Keep a fully signed & dated lease copy'),
     );
     expect(appState.isChecklistChecked('chk-signed-copy'), isTrue);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 400));
+    await tester.pumpAndSettle();
     expect(find.text('1/${kMoveInChecklist.length}'), findsOneWidget);
 
     await tester.scrollUntilVisible(

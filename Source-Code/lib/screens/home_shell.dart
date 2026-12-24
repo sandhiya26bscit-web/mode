@@ -4,13 +4,17 @@ import '../data/rentora_data.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/house_plug_icon.dart';
+import '../widgets/responsive_container.dart';
 import 'home_screen.dart';
 import 'profile_screen.dart';
 import 'quiz_screen.dart';
 import 'saved_screen.dart';
 import 'topics_screen.dart';
 
-/// Top-level bottom-navigation shell hosting Home, Topics, Bookmarks, Quiz, and Profile tabs.
+/// Top-level navigation shell hosting Home, Topics, Bookmarks, Quiz, and Profile tabs.
+///
+/// Adapts between a bottom [NavigationBar] on phones and a side [NavigationRail]
+/// on tablets and wide landscape screens.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, required this.appState});
 
@@ -31,7 +35,9 @@ class _HomeShellState extends State<HomeShell> {
       builder: (dialogContext) => AlertDialog(
         icon: Icon(Icons.balance_rounded, color: colors.primary, size: 28),
         title: const Text('About Rentora - Legal Awareness'),
-        content: const Text(kLegalDisclaimer),
+        content: const SingleChildScrollView(
+          child: Text(kLegalDisclaimer),
+        ),
         actions: [
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
@@ -48,6 +54,20 @@ class _HomeShellState extends State<HomeShell> {
     final colors = theme.colorScheme;
     final brightness = theme.brightness;
     final isDark = brightness == Brightness.dark;
+    final useRail = ResponsiveBreakpoints.useNavigationRail(context);
+
+    final tabContent = ResponsiveContent(
+      child: IndexedStack(
+        index: _selectedIndex,
+        children: [
+          HomeScreen(appState: widget.appState),
+          TopicsScreen(appState: widget.appState),
+          SavedScreen(appState: widget.appState),
+          QuizScreen(appState: widget.appState),
+          ProfileScreen(appState: widget.appState),
+        ],
+      ),
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -67,18 +87,28 @@ class _HomeShellState extends State<HomeShell> {
               ),
             ),
             const SizedBox(width: AppTokens.spaceMd),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Rentora', style: theme.textTheme.titleMedium),
-                Text(
-                  'Legal Awareness',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: colors.primary,
-                    fontWeight: FontWeight.w600,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Rentora',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium,
                   ),
-                ),
-              ],
+                  Text(
+                    'Legal Awareness',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: colors.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -97,55 +127,105 @@ class _HomeShellState extends State<HomeShell> {
           ),
         ],
       ),
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: [
-          HomeScreen(appState: widget.appState),
-          TopicsScreen(appState: widget.appState),
-          SavedScreen(appState: widget.appState),
-          QuizScreen(appState: widget.appState),
-          ProfileScreen(appState: widget.appState),
-        ],
+      body: SafeArea(
+        top: false,
+        bottom: !useRail,
+        child: useRail
+            ? Row(
+                children: [
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      return SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight,
+                          ),
+                          child: IntrinsicHeight(
+                            child: NavigationRail(
+                              selectedIndex: _selectedIndex,
+                              labelType: NavigationRailLabelType.all,
+                              onDestinationSelected: (index) =>
+                                  setState(() => _selectedIndex = index),
+                              destinations: const [
+                                NavigationRailDestination(
+                                  icon: HousePlugIcon(filled: false),
+                                  selectedIcon: HousePlugIcon(filled: true),
+                                  label: Text('Home'),
+                                ),
+                                NavigationRailDestination(
+                                  icon: Icon(Icons.menu_book_outlined),
+                                  selectedIcon: Icon(Icons.menu_book_rounded),
+                                  label: Text('Topics'),
+                                ),
+                                NavigationRailDestination(
+                                  icon: Icon(Icons.bookmark_outline_rounded),
+                                  selectedIcon: Icon(Icons.bookmark_rounded),
+                                  label: Text('Bookmarks'),
+                                ),
+                                NavigationRailDestination(
+                                  icon: Icon(Icons.quiz_outlined),
+                                  selectedIcon: Icon(Icons.quiz_rounded),
+                                  label: Text('Quiz'),
+                                ),
+                                NavigationRailDestination(
+                                  icon: Icon(Icons.person_outline_rounded),
+                                  selectedIcon: Icon(Icons.person_rounded),
+                                  label: Text('Profile'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  VerticalDivider(width: 1, color: colors.outlineVariant),
+                  Expanded(child: tabContent),
+                ],
+              )
+            : tabContent,
       ),
-      bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(
-            top: BorderSide(color: colors.outlineVariant),
-          ),
-        ),
-        child: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) =>
-              setState(() => _selectedIndex = index),
-          destinations: const [
-            NavigationDestination(
-              icon: HousePlugIcon(filled: false),
-              selectedIcon: HousePlugIcon(filled: true),
-              label: 'Home',
+      bottomNavigationBar: useRail
+          ? null
+          : DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(
+                  top: BorderSide(color: colors.outlineVariant),
+                ),
+              ),
+              child: NavigationBar(
+                selectedIndex: _selectedIndex,
+                onDestinationSelected: (index) =>
+                    setState(() => _selectedIndex = index),
+                destinations: const [
+                  NavigationDestination(
+                    icon: HousePlugIcon(filled: false),
+                    selectedIcon: HousePlugIcon(filled: true),
+                    label: 'Home',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.menu_book_outlined),
+                    selectedIcon: Icon(Icons.menu_book_rounded),
+                    label: 'Topics',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.bookmark_outline_rounded),
+                    selectedIcon: Icon(Icons.bookmark_rounded),
+                    label: 'Bookmarks',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.quiz_outlined),
+                    selectedIcon: Icon(Icons.quiz_rounded),
+                    label: 'Quiz',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.person_outline_rounded),
+                    selectedIcon: Icon(Icons.person_rounded),
+                    label: 'Profile',
+                  ),
+                ],
+              ),
             ),
-            NavigationDestination(
-              icon: Icon(Icons.menu_book_outlined),
-              selectedIcon: Icon(Icons.menu_book_rounded),
-              label: 'Topics',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.bookmark_outline_rounded),
-              selectedIcon: Icon(Icons.bookmark_rounded),
-              label: 'Bookmarks',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.quiz_outlined),
-              selectedIcon: Icon(Icons.quiz_rounded),
-              label: 'Quiz',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.person_outline_rounded),
-              selectedIcon: Icon(Icons.person_rounded),
-              label: 'Profile',
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

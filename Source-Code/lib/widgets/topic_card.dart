@@ -35,56 +35,71 @@ class TopicCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colors.primaryContainer,
-                      borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+                  Expanded(
+                    child: Wrap(
+                      spacing: AppTokens.spaceSm,
+                      runSpacing: AppTokens.spaceXs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Icon(
-                          topic.category.icon,
-                          size: 14,
-                          color: colors.onPrimaryContainer,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          topic.category.shortLabel,
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: colors.onPrimaryContainer,
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.primaryContainer,
+                            borderRadius:
+                                BorderRadius.circular(AppTokens.radiusPill),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                topic.category.icon,
+                                size: 14,
+                                color: colors.onPrimaryContainer,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                topic.category.shortLabel,
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: colors.onPrimaryContainer,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.schedule_rounded,
+                              size: 14,
+                              color: colors.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: AppTokens.spaceXs),
+                            Text(
+                              '${topic.readMinutes} min read',
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (isCompleted)
+                          Semantics(
+                            label: 'Completed lesson',
+                            child: Icon(
+                              Icons.check_circle_rounded,
+                              size: 18,
+                              color: colors.primary,
+                            ),
+                          ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: AppTokens.spaceSm),
-                  Icon(
-                    Icons.schedule_rounded,
-                    size: 14,
-                    color: colors.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: AppTokens.spaceXs),
-                  Text(
-                    '${topic.readMinutes} min read',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                  if (isCompleted) ...[
-                    const SizedBox(width: AppTokens.spaceSm),
-                    Icon(
-                      Icons.check_circle_rounded,
-                      size: 18,
-                      color: colors.primary,
-                    ),
-                  ],
-                  const Spacer(),
                   IconButton(
                     icon: Icon(
                       isBookmarked

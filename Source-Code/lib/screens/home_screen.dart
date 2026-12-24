@@ -633,12 +633,22 @@ class _HomeScreenState extends State<HomeScreen> {
                   Icon(Icons.auto_awesome_rounded,
                       size: 18, color: colors.primary),
                   const SizedBox(width: AppTokens.spaceSm),
-                  Text('Featured Topics', style: theme.textTheme.titleMedium),
+                  Expanded(
+                    child: Text(
+                      'Featured Topics',
+                      style: theme.textTheme.titleMedium,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: AppTokens.spaceMd),
               SizedBox(
-                height: 168,
+                height: 176 +
+                    ((MediaQuery.textScalerOf(context).scale(14) / 14 - 1.0)
+                            .clamp(0.0, 1.0) *
+                        72),
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: featured.length,
@@ -660,8 +670,14 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 Icon(Icons.menu_book_rounded, size: 18, color: colors.primary),
                 const SizedBox(width: AppTokens.spaceSm),
-                Text('Learning Guides', style: theme.textTheme.titleMedium),
-                const Spacer(),
+                Expanded(
+                  child: Text(
+                    'Learning Guides',
+                    style: theme.textTheme.titleMedium,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
                 Text(
                   '${searchResults.totalCount} ${searchResults.totalCount == 1 ? 'result' : 'results'}',
                   style: theme.textTheme.labelMedium?.copyWith(
