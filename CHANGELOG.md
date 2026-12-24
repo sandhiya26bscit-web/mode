@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0c3af62] - 2026-12-24 21:07:21 IST
+
+- **Progression**: `bc30226` --> `f5bb726` --> `0c3af62`
+- **Old Commit Hash**: `bc30226` (changelog commit: `f5bb726`)
+- **New Commit Hash**: `0c3af62`
+- **Timestamp (IST)**: `2026-12-24 21:07:21 IST`
+- **Commit Message**: `Add dark mode`
+
+### Progression Summary
+Added a Material 3 `Light` / `Dark` / `System` `SegmentedButton<ThemeMode>` selector to `ProfileScreen` (`Source-Code/lib/screens/profile_screen.dart`), persisted locally via `AppState.setThemeMode()` and `LocalStorageService`.
+Kept the quick light/dark toggle button in the `HomeShell` app bar so users can switch themes from any tab.
+Added dedicated theme tests (`Source-Code/test/theme_test.dart`) verifying both themes, switching controls, and persistence across app restart (`flutter analyze` 0 issues, `flutter test` 40/40 passing).
+
+### Keylogger Report
+`Common-Template/setup/keylogger/Windows/logs/2026-12-24__20-01-30.log` (4,425 bytes) is the latest non-empty session log; `2026-12-24__21-02-59.log` (0 bytes) is the current active hourly log.
+No new log file was created in root `setup/keylogger/Windows/logs/` while `klog_main.exe` runs from `Common-Template/`.
+All staged changes in `Source-Code/` match the requested light/dark theme selector and tests.
+
+---
+
 ## [bc30226] - 2026-12-24 21:04:25 IST
 
 - **Progression**: `5349cc0` --> `d025b67` --> `bc30226`
