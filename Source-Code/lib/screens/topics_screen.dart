@@ -6,6 +6,7 @@ import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/topic_card.dart';
 import 'landlord_responsibilities_screen.dart';
+import 'privacy_awareness_screen.dart';
 import 'property_maintenance_screen.dart';
 import 'rent_payments_screen.dart';
 import 'rental_agreements_screen.dart';
@@ -178,6 +179,26 @@ class _TopicsScreenState extends State<TopicsScreen> {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const PropertyMaintenanceScreen(),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: AppTokens.spaceMd),
+            Card(
+              color: colors.primaryContainer.withValues(alpha: 0.38),
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                leading: Icon(Icons.lock_person_rounded, color: colors.primary),
+                title: const Text('Privacy Awareness Guide'),
+                subtitle: const Text(
+                  'Tenant privacy, property entry & communication',
+                ),
+                trailing: Icon(Icons.arrow_forward_rounded, color: colors.primary),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const PrivacyAwarenessScreen(),
                     ),
                   );
                 },

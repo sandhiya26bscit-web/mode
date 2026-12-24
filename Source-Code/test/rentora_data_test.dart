@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:rentora/data/landlord_responsibilities_data.dart';
+import 'package:rentora/data/privacy_awareness_data.dart';
 import 'package:rentora/data/property_maintenance_data.dart';
 import 'package:rentora/data/rent_payments_data.dart';
 import 'package:rentora/data/rental_agreements_data.dart';
@@ -205,6 +206,31 @@ void main() {
         expect(item.area.trim(), isNotEmpty);
         expect(item.title.trim(), isNotEmpty);
         expect(item.detail.trim(), isNotEmpty);
+      }
+    });
+
+    test('privacy awareness module covers privacy, entry, and landlord communication', () {
+      expect(kPrivacyOverviewText.trim(), isNotEmpty);
+      expect(
+        kPrivacySections.map((s) => s.id).toSet().length,
+        kPrivacySections.length,
+      );
+      expect(kPrivacySections.length, 3);
+      for (final section in kPrivacySections) {
+        expect(section.title.trim(), isNotEmpty);
+        expect(section.summary.trim(), isNotEmpty);
+        expect(section.keyPoints, isNotEmpty);
+        expect(section.practicalTip.trim(), isNotEmpty);
+      }
+
+      expect(
+        kCommunicationTemplates.map((t) => t.id).toSet().length,
+        kCommunicationTemplates.length,
+      );
+      for (final template in kCommunicationTemplates) {
+        expect(template.situation.trim(), isNotEmpty);
+        expect(template.sampleMessage.trim(), isNotEmpty);
+        expect(template.whyItWorks.trim(), isNotEmpty);
       }
     });
   });

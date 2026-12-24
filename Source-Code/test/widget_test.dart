@@ -49,7 +49,7 @@ void main() {
     expect(find.text('Learning Guides'), findsOneWidget);
     expect(find.text('Reading Lease Clauses Before Signing'), findsWidgets);
 
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, 800));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 1400));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).first, 'habitability');
@@ -85,7 +85,7 @@ void main() {
 
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, 800));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 1400));
     await tester.pumpAndSettle();
     expect(find.text('1 / ${kRentoraTopics.length}'), findsOneWidget);
 
@@ -418,5 +418,46 @@ void main() {
     await tester.tap(find.text('Locate main water shut-off valve'));
     await tester.pumpAndSettle();
     expect(find.text('1/5'), findsOneWidget);
+  });
+
+  testWidgets('Privacy awareness section covers privacy, property entry, and communication',
+      (tester) async {
+    final appState = await createCleanState();
+    await tester.pumpWidget(RentoraApp(appState: appState));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Privacy Awareness Guide'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('Privacy Awareness Guide').first);
+    await tester.tap(find.text('Privacy Awareness Guide').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Privacy Awareness'), findsOneWidget);
+    expect(find.text('Privacy, Entry & Communication'), findsOneWidget);
+    expect(find.text('Tenant Privacy & Quiet Enjoyment'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Property Entry & Advance Notice'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Property Entry & Advance Notice'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Communication with Landlords'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Communication with Landlords'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Communication Templates'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Communication Templates'), findsOneWidget);
   });
 }
