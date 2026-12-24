@@ -314,6 +314,39 @@ class ProfileScreen extends StatelessWidget {
                     value: isDark,
                     onChanged: (_) => appState.toggleTheme(brightness),
                   ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppTokens.spaceLg,
+                      0,
+                      AppTokens.spaceLg,
+                      AppTokens.spaceMd,
+                    ),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<ThemeMode>(
+                        segments: const [
+                          ButtonSegment(
+                            value: ThemeMode.light,
+                            icon: Icon(Icons.light_mode_rounded),
+                            label: Text('Light'),
+                          ),
+                          ButtonSegment(
+                            value: ThemeMode.dark,
+                            icon: Icon(Icons.dark_mode_rounded),
+                            label: Text('Dark'),
+                          ),
+                          ButtonSegment(
+                            value: ThemeMode.system,
+                            icon: Icon(Icons.settings_brightness_rounded),
+                            label: Text('System'),
+                          ),
+                        ],
+                        selected: {appState.themeMode},
+                        onSelectionChanged: (selection) =>
+                            appState.setThemeMode(selection.first),
+                      ),
+                    ),
+                  ),
                   Divider(height: 1, color: colors.outlineVariant),
                   ListTile(
                     leading: Icon(Icons.balance_rounded, color: colors.primary),
