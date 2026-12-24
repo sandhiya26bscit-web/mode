@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'notification_service.dart';
+
 /// Immutable snapshot of all user data restored from local storage on app launch.
 class LocalStorageData {
   const LocalStorageData({
@@ -14,6 +16,10 @@ class LocalStorageData {
     required this.bestQuizScore,
     required this.lastQuizScore,
     required this.quizAttempts,
+    required this.notificationsEnabled,
+    required this.reminderFrequency,
+    required this.reminderHour,
+    required this.reminderMinute,
   });
 
   final ThemeMode themeMode;
@@ -26,6 +32,10 @@ class LocalStorageData {
   final int bestQuizScore;
   final int? lastQuizScore;
   final int quizAttempts;
+  final bool notificationsEnabled;
+  final ReminderFrequency reminderFrequency;
+  final int reminderHour;
+  final int reminderMinute;
 }
 
 /// Offline local storage service backed by [SharedPreferences].
@@ -48,6 +58,10 @@ class LocalStorageService {
   static const String keyBestScore = 'rentora_best_quiz_score';
   static const String keyLastScore = 'rentora_last_quiz_score';
   static const String keyQuizAttempts = 'rentora_quiz_attempts';
+  static const String keyNotificationsEnabled = 'rentora_notifications_enabled';
+  static const String keyReminderFrequency = 'rentora_reminder_frequency';
+  static const String keyReminderHour = 'rentora_reminder_hour';
+  static const String keyReminderMinute = 'rentora_reminder_minute';
 
   static const String defaultUserName = 'Tenant Learner';
   static const String defaultUserEmail = 'tenant@rentora.local';
@@ -70,6 +84,11 @@ class LocalStorageService {
       (mode) => mode.name == storedTheme,
       orElse: () => ThemeMode.system,
     );
+    final storedFrequency = _prefs.getString(keyReminderFrequency);
+    final reminderFrequency = ReminderFrequency.values.firstWhere(
+      (freq) => freq.name == storedFrequency,
+      orElse: () => ReminderFrequency.daily,
+    );
 
     return LocalStorageData(
       themeMode: themeMode,
@@ -88,6 +107,10 @@ class LocalStorageService {
       bestQuizScore: _prefs.getInt(keyBestScore) ?? 0,
       lastQuizScore: _prefs.getInt(keyLastScore),
       quizAttempts: _prefs.getInt(keyQuizAttempts) ?? 0,
+      notificationsEnabled: _prefs.getBool(keyNotificationsEnabled) ?? false,
+      reminderFrequency: reminderFrequency,
+      reminderHour: _prefs.getInt(keyReminderHour) ?? 9,
+      reminderMinute: _prefs.getInt(keyReminderMinute) ?? 0,
     );
   }
 
@@ -129,6 +152,18 @@ class LocalStorageService {
     } else {
       await _prefs.setInt(keyLastScore, lastScore);
     }
+  }
+
+  Future<void> saveNotificationSettings({
+    required bool enabled,
+    required ReminderFrequency frequency,
+    required int hour,
+    required int minute,
+  }) async {
+    await _prefs.setBool(keyNotificationsEnabled, enabled);
+    await _prefs.setString(keyReminderFrequency, frequency.name);
+    await _prefs.setInt(keyReminderHour, hour);
+    await _prefs.setInt(keyReminderMinute, minute);
   }
 
   Future<void> clearBookmarks() async {

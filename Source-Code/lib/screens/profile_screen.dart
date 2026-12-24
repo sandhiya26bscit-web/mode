@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/rentora_data.dart';
+import '../services/notification_service.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/learning_progress_card.dart';
@@ -40,6 +41,71 @@ class ProfileScreen extends StatelessWidget {
         email: result.email,
       );
     }
+  }
+
+  Future<void> _pickReminderTime(BuildContext context) async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(
+        hour: appState.reminderHour,
+        minute: appState.reminderMinute,
+      ),
+    );
+    if (picked != null) {
+      await appState.setReminderTime(hour: picked.hour, minute: picked.minute);
+    }
+  }
+
+  Future<void> _toggleNotifications(BuildContext context, bool enabled) async {
+    final ok = await appState.setNotificationsEnabled(enabled);
+    if (!context.mounted) {
+      return;
+    }
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    if (enabled && !ok) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Notification permission denied. Enable it in Android Settings.',
+          ),
+        ),
+      );
+    } else if (enabled) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            'Learning reminders enabled (${appState.reminderFrequency.label}).',
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> _sendTestReminder(BuildContext context) async {
+    final sent = await appState.sendTestReminder();
+    if (!context.mounted) {
+      return;
+    }
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          sent
+              ? 'Test learning reminder sent.'
+              : 'Allow notification permission first to receive reminders.',
+        ),
+      ),
+    );
+  }
+
+  String _formatReminderTime(BuildContext context) {
+    final time = TimeOfDay(
+      hour: appState.reminderHour,
+      minute: appState.reminderMinute,
+    );
+    return time.format(context);
   }
 
   Future<void> _confirmReset(BuildContext context) async {
@@ -296,6 +362,72 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: AppTokens.spaceLg),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SwitchListTile(
+                    secondary: Icon(
+                      appState.notificationsEnabled
+                          ? Icons.notifications_active_rounded
+                          : Icons.notifications_none_rounded,
+                      color: colors.primary,
+                    ),
+                    title: const Text('Learning Reminders'),
+                    subtitle: const Text(
+                      'Get helpful tenant-rights study tips & quiz nudges',
+                    ),
+                    value: appState.notificationsEnabled,
+                    onChanged: (value) => _toggleNotifications(context, value),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppTokens.spaceLg,
+                      0,
+                      AppTokens.spaceLg,
+                      AppTokens.spaceMd,
+                    ),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<ReminderFrequency>(
+                        segments: [
+                          for (final freq in ReminderFrequency.values)
+                            ButtonSegment(
+                              value: freq,
+                              label: Text(freq.label),
+                            ),
+                        ],
+                        selected: {appState.reminderFrequency},
+                        onSelectionChanged: (selection) =>
+                            appState.setReminderFrequency(selection.first),
+                      ),
+                    ),
+                  ),
+                  Divider(height: 1, color: colors.outlineVariant),
+                  ListTile(
+                    leading: Icon(Icons.schedule_rounded, color: colors.primary),
+                    title: const Text('Reminder Time'),
+                    subtitle: Text(_formatReminderTime(context)),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => _pickReminderTime(context),
+                  ),
+                  Divider(height: 1, color: colors.outlineVariant),
+                  Padding(
+                    padding: const EdgeInsets.all(AppTokens.spaceMd),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () => _sendTestReminder(context),
+                        icon: const Icon(Icons.send_rounded, size: 18),
+                        label: const Text('Send Test Reminder'),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: AppTokens.spaceLg),
             Card(

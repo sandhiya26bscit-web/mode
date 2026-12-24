@@ -5,17 +5,22 @@ import '../data/rentora_data.dart';
 import '../data/topic_search.dart';
 import '../models/legal_topic.dart';
 import '../services/local_storage_service.dart';
+import '../services/notification_service.dart';
 
 /// Persists Rentora bookmarks, lesson completion, checklist items, quiz stats,
 /// and user preferences through [LocalStorageService].
 class AppState extends ChangeNotifier {
   AppState(SharedPreferences prefs) : this.fromStorage(LocalStorageService(prefs));
 
-  AppState.fromStorage(this._storage) {
+  AppState.fromStorage(
+    this._storage, {
+    NotificationService? notificationService,
+  }) : _notifications = notificationService ?? NotificationService() {
     _loadFromStorage();
   }
 
   final LocalStorageService _storage;
+  final NotificationService _notifications;
 
   ThemeMode _themeMode = ThemeMode.system;
   String _userName = LocalStorageService.defaultUserName;
@@ -27,6 +32,10 @@ class AppState extends ChangeNotifier {
   int _bestQuizScore = 0;
   int? _lastQuizScore;
   int _quizAttempts = 0;
+  bool _notificationsEnabled = false;
+  ReminderFrequency _reminderFrequency = ReminderFrequency.daily;
+  int _reminderHour = 9;
+  int _reminderMinute = 0;
 
   /// Loads [LocalStorageService] and creates an initialized [AppState].
   static Future<AppState> load() async {
@@ -44,6 +53,10 @@ class AppState extends ChangeNotifier {
   int get bestQuizScore => _bestQuizScore;
   int? get lastQuizScore => _lastQuizScore;
   int get quizAttempts => _quizAttempts;
+  bool get notificationsEnabled => _notificationsEnabled;
+  ReminderFrequency get reminderFrequency => _reminderFrequency;
+  int get reminderHour => _reminderHour;
+  int get reminderMinute => _reminderMinute;
   int get storageVersion => _storage.storageVersion;
 
   int get totalTopics => kRentoraTopics.length;
@@ -95,6 +108,56 @@ class AppState extends ChangeNotifier {
       _bookmarkedModuleIds.contains(moduleId);
   bool isCompleted(String topicId) => _completedTopicIds.contains(topicId);
   bool isChecklistChecked(String itemId) => _checkedChecklistIds.contains(itemId);
+
+  /// Enables or disables learning reminders, requesting permission when enabled.
+  /// Returns `true` if the requested state was applied.
+  Future<bool> setNotificationsEnabled(bool enabled) async {
+    if (enabled) {
+      final granted = await _notifications.requestPermission();
+      if (!granted) {
+        _notificationsEnabled = false;
+        notifyListeners();
+        await _saveNotificationPrefs();
+        return false;
+      }
+      _notificationsEnabled = true;
+    } else {
+      _notificationsEnabled = false;
+      await _notifications.cancelAll();
+    }
+    notifyListeners();
+    await _saveNotificationPrefs();
+    return true;
+  }
+
+  /// Updates reminder repeat frequency and persists locally.
+  Future<void> setReminderFrequency(ReminderFrequency frequency) async {
+    _reminderFrequency = frequency;
+    notifyListeners();
+    await _saveNotificationPrefs();
+  }
+
+  /// Updates preferred reminder time and persists locally.
+  Future<void> setReminderTime({required int hour, required int minute}) async {
+    _reminderHour = hour;
+    _reminderMinute = minute;
+    notifyListeners();
+    await _saveNotificationPrefs();
+  }
+
+  /// Triggers an immediate sample learning reminder notification.
+  Future<bool> sendTestReminder() => _notifications.sendTestReminder(
+        frequency: _reminderFrequency,
+        hour: _reminderHour,
+        minute: _reminderMinute,
+      );
+
+  Future<void> _saveNotificationPrefs() => _storage.saveNotificationSettings(
+        enabled: _notificationsEnabled,
+        frequency: _reminderFrequency,
+        hour: _reminderHour,
+        minute: _reminderMinute,
+      );
 
   /// Saves user display name and email offline.
   Future<void> updateUserProfile({
@@ -209,5 +272,9 @@ class AppState extends ChangeNotifier {
     _bestQuizScore = data.bestQuizScore;
     _lastQuizScore = data.lastQuizScore;
     _quizAttempts = data.quizAttempts;
+    _notificationsEnabled = data.notificationsEnabled;
+    _reminderFrequency = data.reminderFrequency;
+    _reminderHour = data.reminderHour;
+    _reminderMinute = data.reminderMinute;
   }
 }
