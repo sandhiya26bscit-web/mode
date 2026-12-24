@@ -6,6 +6,7 @@ import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/topic_card.dart';
 import 'landlord_responsibilities_screen.dart';
+import 'moving_out_screen.dart';
 import 'privacy_awareness_screen.dart';
 import 'property_maintenance_screen.dart';
 import 'rent_payments_screen.dart';
@@ -199,6 +200,26 @@ class _TopicsScreenState extends State<TopicsScreen> {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const PrivacyAwarenessScreen(),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: AppTokens.spaceMd),
+            Card(
+              color: colors.secondaryContainer.withValues(alpha: 0.65),
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                leading: Icon(Icons.luggage_rounded, color: colors.primary),
+                title: const Text('Moving Out Guide'),
+                subtitle: const Text(
+                  'Notice, inspections, final payments & returning keys',
+                ),
+                trailing: Icon(Icons.arrow_forward_rounded, color: colors.primary),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const MovingOutScreen(),
                     ),
                   );
                 },

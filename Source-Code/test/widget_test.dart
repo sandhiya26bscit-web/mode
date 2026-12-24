@@ -49,7 +49,7 @@ void main() {
     expect(find.text('Learning Guides'), findsOneWidget);
     expect(find.text('Reading Lease Clauses Before Signing'), findsWidgets);
 
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, 1400));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 1800));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).first, 'habitability');
@@ -85,7 +85,7 @@ void main() {
 
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, 1400));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 1800));
     await tester.pumpAndSettle();
     expect(find.text('1 / ${kRentoraTopics.length}'), findsOneWidget);
 
@@ -459,5 +459,55 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Communication Templates'), findsOneWidget);
+  });
+
+  testWidgets('Moving out section covers notice, inspections, final payments, and returning keys',
+      (tester) async {
+    final appState = await createCleanState();
+    await tester.pumpWidget(RentoraApp(appState: appState));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Moving Out Guide'),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await Scrollable.ensureVisible(
+      tester.element(find.text('Moving Out Guide').first),
+      alignment: 0.5,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Moving Out Guide').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Moving Out'), findsOneWidget);
+    expect(find.text('Notice, Inspections & Key Handover'), findsOneWidget);
+    expect(find.text('0/4'), findsOneWidget);
+    expect(find.text('Notice Communication'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Mark step done').first);
+    await tester.pumpAndSettle();
+    expect(find.text('1/4'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Move-Out Inspection'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Move-Out Inspection'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Final Payments & Utilities'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Final Payments & Utilities'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Returning Keys & Handover Proof'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Returning Keys & Handover Proof'), findsOneWidget);
   });
 }

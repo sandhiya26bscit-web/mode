@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:rentora/data/landlord_responsibilities_data.dart';
+import 'package:rentora/data/moving_out_data.dart';
 import 'package:rentora/data/privacy_awareness_data.dart';
 import 'package:rentora/data/property_maintenance_data.dart';
 import 'package:rentora/data/rent_payments_data.dart';
@@ -231,6 +232,23 @@ void main() {
         expect(template.situation.trim(), isNotEmpty);
         expect(template.sampleMessage.trim(), isNotEmpty);
         expect(template.whyItWorks.trim(), isNotEmpty);
+      }
+    });
+
+    test('moving out module covers notice, inspections, final payments, and returning keys', () {
+      expect(kMovingOutOverviewText.trim(), isNotEmpty);
+      expect(
+        kMovingOutSteps.map((s) => s.id).toSet().length,
+        kMovingOutSteps.length,
+      );
+      expect(kMovingOutSteps.length, 4);
+      for (var i = 0; i < kMovingOutSteps.length; i++) {
+        final step = kMovingOutSteps[i];
+        expect(step.stepNumber, i + 1);
+        expect(step.title.trim(), isNotEmpty);
+        expect(step.summary.trim(), isNotEmpty);
+        expect(step.checklistPoints, isNotEmpty);
+        expect(step.practicalTip.trim(), isNotEmpty);
       }
     });
   });
