@@ -333,4 +333,39 @@ void main() {
     );
     expect(find.text('Pay Rent & Agreed Bills on Time'), findsOneWidget);
   });
+
+  testWidgets('Landlord responsibilities section explains duties, property care, and maintenance',
+      (tester) async {
+    final appState = await createCleanState();
+    await tester.pumpWidget(RentoraApp(appState: appState));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Landlord Responsibilities Guide'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('Landlord Responsibilities Guide').first);
+    await tester.tap(find.text('Landlord Responsibilities Guide').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Landlord Responsibilities'), findsOneWidget);
+    expect(find.text('Landlord Duties & Maintenance'), findsOneWidget);
+    expect(find.text('Core Landlord Duties'), findsOneWidget);
+    expect(find.text('Provide a Safe & Habitable Home'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Property Care & Maintenance'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Property Care & Maintenance'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Structural & Essential System Repairs'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Structural & Essential System Repairs'), findsOneWidget);
+  });
 }

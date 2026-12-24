@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:rentora/data/landlord_responsibilities_data.dart';
 import 'package:rentora/data/rent_payments_data.dart';
 import 'package:rentora/data/rental_agreements_data.dart';
 import 'package:rentora/data/rentora_data.dart';
@@ -150,6 +151,33 @@ void main() {
         expect(duty.title.trim(), isNotEmpty);
         expect(duty.simpleExplanation.trim(), isNotEmpty);
         expect(duty.example.trim(), isNotEmpty);
+      }
+    });
+
+    test('landlord responsibilities module covers duties, property care, and maintenance', () {
+      expect(kLandlordOverviewText.trim(), isNotEmpty);
+      expect(
+        kLandlordDutiesList.map((d) => d.id).toSet().length,
+        kLandlordDutiesList.length,
+      );
+      expect(kLandlordDutiesList.length, 3);
+      for (final duty in kLandlordDutiesList) {
+        expect(duty.title.trim(), isNotEmpty);
+        expect(duty.summary.trim(), isNotEmpty);
+        expect(duty.details, isNotEmpty);
+        expect(duty.example.trim(), isNotEmpty);
+      }
+
+      expect(
+        kLandlordMaintenanceList.map((m) => m.id).toSet().length,
+        kLandlordMaintenanceList.length,
+      );
+      expect(kLandlordMaintenanceList.length, 3);
+      for (final item in kLandlordMaintenanceList) {
+        expect(item.title.trim(), isNotEmpty);
+        expect(item.summary.trim(), isNotEmpty);
+        expect(item.details, isNotEmpty);
+        expect(item.example.trim(), isNotEmpty);
       }
     });
   });
