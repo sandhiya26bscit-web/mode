@@ -298,4 +298,39 @@ void main() {
     );
     expect(find.text('Sample Payment Records'), findsOneWidget);
   });
+
+  testWidgets('Tenant rights section explains rights and responsibilities with examples',
+      (tester) async {
+    final appState = await createCleanState();
+    await tester.pumpWidget(RentoraApp(appState: appState));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Tenant Rights Guide'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('Tenant Rights Guide').first);
+    await tester.tap(find.text('Tenant Rights Guide').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tenant Rights'), findsOneWidget);
+    expect(find.text('Tenant Rights & Responsibilities'), findsOneWidget);
+    expect(find.text('Your Tenant Rights'), findsOneWidget);
+    expect(find.text('Safe & Habitable Living Conditions'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Your Responsibilities'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Your Responsibilities'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Pay Rent & Agreed Bills on Time'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Pay Rent & Agreed Bills on Time'), findsOneWidget);
+  });
 }

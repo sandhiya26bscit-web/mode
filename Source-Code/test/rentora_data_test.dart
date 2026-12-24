@@ -6,6 +6,7 @@ import 'package:rentora/data/rent_payments_data.dart';
 import 'package:rentora/data/rental_agreements_data.dart';
 import 'package:rentora/data/rentora_data.dart';
 import 'package:rentora/data/security_deposits_data.dart';
+import 'package:rentora/data/tenant_rights_data.dart';
 import 'package:rentora/models/legal_topic.dart';
 import 'package:rentora/state/app_state.dart';
 
@@ -124,6 +125,31 @@ void main() {
         expect(example.method.trim(), isNotEmpty);
         expect(example.sampleNote.trim(), isNotEmpty);
         expect(example.whyItHelps.trim(), isNotEmpty);
+      }
+    });
+
+    test('tenant rights module covers rights, responsibilities, and examples', () {
+      expect(kTenantRightsOverviewText.trim(), isNotEmpty);
+      expect(
+        kTenantRightsList.map((r) => r.id).toSet().length,
+        kTenantRightsList.length,
+      );
+      expect(kTenantRightsList.length, 4);
+      for (final right in kTenantRightsList) {
+        expect(right.title.trim(), isNotEmpty);
+        expect(right.simpleExplanation.trim(), isNotEmpty);
+        expect(right.example.trim(), isNotEmpty);
+      }
+
+      expect(
+        kTenantResponsibilitiesList.map((r) => r.id).toSet().length,
+        kTenantResponsibilitiesList.length,
+      );
+      expect(kTenantResponsibilitiesList.length, 4);
+      for (final duty in kTenantResponsibilitiesList) {
+        expect(duty.title.trim(), isNotEmpty);
+        expect(duty.simpleExplanation.trim(), isNotEmpty);
+        expect(duty.example.trim(), isNotEmpty);
       }
     });
   });

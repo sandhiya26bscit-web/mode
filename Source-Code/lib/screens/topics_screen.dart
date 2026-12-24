@@ -8,6 +8,7 @@ import '../widgets/topic_card.dart';
 import 'rent_payments_screen.dart';
 import 'rental_agreements_screen.dart';
 import 'security_deposits_screen.dart';
+import 'tenant_rights_screen.dart';
 import 'topic_detail_screen.dart';
 
 /// Topics screen organizing all tenant-law guides by legal category.
@@ -113,6 +114,26 @@ class _TopicsScreenState extends State<TopicsScreen> {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const RentPaymentsScreen(),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: AppTokens.spaceMd),
+            Card(
+              color: colors.secondaryContainer.withValues(alpha: 0.65),
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                leading: Icon(Icons.shield_rounded, color: colors.primary),
+                title: const Text('Tenant Rights Guide'),
+                subtitle: const Text(
+                  'Rights, responsibilities & simple real examples',
+                ),
+                trailing: Icon(Icons.arrow_forward_rounded, color: colors.primary),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const TenantRightsScreen(),
                     ),
                   );
                 },
