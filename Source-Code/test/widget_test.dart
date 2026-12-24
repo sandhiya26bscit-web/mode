@@ -1,0 +1,127 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:rentora/data/rentora_data.dart';
+import 'package:rentora/main.dart';
+import 'package:rentora/state/app_state.dart';
+import 'package:rentora/theme/app_theme.dart';
+
+void main() {
+  Future<AppState> createCleanState() async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    return AppState.load();
+  }
+
+  Future<void> scrollAndTap(WidgetTester tester, Finder target) async {
+    await tester.scrollUntilVisible(target, 200);
+    await tester.ensureVisible(target);
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('Learn screen filters topics and saves bookmarks/completion',
+      (tester) async {
+    final appState = await createCleanState();
+    await tester.pumpWidget(RentoraApp(appState: appState));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rentora'), findsOneWidget);
+    expect(find.text('Legal Awareness'), findsOneWidget);
+    expect(find.text('0 / ${kRentoraTopics.length}'), findsOneWidget);
+    expect(find.text('Reading Lease Clauses Before Signing'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).first, 'habitability');
+    await tester.pumpAndSettle();
+    expect(find.text('Habitability Standards & Urgent Repairs'), findsOneWidget);
+    expect(find.text('Reading Lease Clauses Before Signing'), findsNothing);
+
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reading Lease Clauses Before Signing'), findsOneWidget);
+
+    await tester.tap(find.text('Reading Lease Clauses Before Signing'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Key Legal Points (Plain English)'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Real-Life Example'), 200);
+    expect(find.text('Real-Life Example'), findsOneWidget);
+
+    await scrollAndTap(tester, find.text('Bookmark'));
+    await scrollAndTap(tester, find.text('Mark Completed'));
+
+    expect(find.text('Bookmarked'), findsOneWidget);
+    expect(find.text('Completed'), findsWidgets);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('1 / ${kRentoraTopics.length}'), findsOneWidget);
+
+    await tester.tap(find.text('Saved'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bookmarks (1)'), findsOneWidget);
+    expect(find.text('Reading Lease Clauses Before Signing'), findsOneWidget);
+
+    await tester.tap(find.text('Checklist (0/${kMoveInChecklist.length})'));
+    await tester.pumpAndSettle();
+    await scrollAndTap(
+      tester,
+      find.text('Keep a fully signed & dated lease copy'),
+    );
+    expect(find.text('Checklist (1/${kMoveInChecklist.length})'), findsOneWidget);
+  });
+
+  testWidgets('Quiz flow, Reference search, and Theme toggle work cleanly',
+      (tester) async {
+    final appState = await createCleanState();
+    await tester.pumpWidget(RentoraApp(appState: appState));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Quiz'));
+    await tester.pumpAndSettle();
+    expect(find.text('Test Key Tenant Concepts'), findsOneWidget);
+
+    await scrollAndTap(tester, find.text('Lease'));
+    await scrollAndTap(tester, find.text('Start Quiz (2 Questions)'));
+
+    expect(find.text('Question 1 of 2'), findsOneWidget);
+    await scrollAndTap(tester, find.text('A'));
+    await scrollAndTap(tester, find.text('Next Question'));
+
+    expect(find.text('Question 2 of 2'), findsOneWidget);
+    await scrollAndTap(tester, find.text('A'));
+    await scrollAndTap(tester, find.text('See Results'));
+
+    expect(find.text('Quiz Complete'), findsOneWidget);
+    expect(appState.quizAttempts, 1);
+
+    await tester.tap(find.text('Reference'));
+    await tester.pumpAndSettle();
+    expect(find.text('Common Tenant Red Flags'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Quiet Enjoyment'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Quiet Enjoyment'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Switch to dark theme'));
+    await tester.pumpAndSettle();
+    expect(appState.themeMode, ThemeMode.dark);
+  });
+
+  testWidgets('Blue-and-white Material 3 theme tokens are configured',
+      (tester) async {
+    final appState = await createCleanState();
+    await tester.pumpWidget(RentoraApp(appState: appState));
+    await tester.pumpAndSettle();
+
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.theme?.useMaterial3, isTrue);
+    expect(app.theme?.colorScheme.primary, AppTheme.brandBlue);
+    expect(app.theme?.colorScheme.surface, Colors.white);
+    expect(app.theme?.scaffoldBackgroundColor, AppTheme.lightCanvas);
+    expect(app.darkTheme?.useMaterial3, isTrue);
+    expect(app.darkTheme?.colorScheme.brightness, Brightness.dark);
+  });
+}

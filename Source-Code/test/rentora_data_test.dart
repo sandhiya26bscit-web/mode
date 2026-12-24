@@ -1,0 +1,100 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:rentora/data/rentora_data.dart';
+import 'package:rentora/models/legal_topic.dart';
+import 'package:rentora/state/app_state.dart';
+
+void main() {
+  group('Rentora dataset integrity', () {
+    test('topics cover all categories with unique IDs and full details', () {
+      final ids = kRentoraTopics.map((t) => t.id).toSet();
+      expect(ids.length, kRentoraTopics.length);
+
+      final coveredCategories = kRentoraTopics.map((t) => t.category).toSet();
+      expect(coveredCategories, LegalCategory.values.toSet());
+
+      for (final topic in kRentoraTopics) {
+        expect(topic.title.trim(), isNotEmpty);
+        expect(topic.summary.trim(), isNotEmpty);
+        expect(topic.plainEnglishPoints, isNotEmpty);
+        expect(topic.realLifeExample.trim(), isNotEmpty);
+        expect(topic.tenantChecklist, isNotEmpty);
+        expect(topic.legalReference.trim(), isNotEmpty);
+        expect(topic.readMinutes, greaterThan(0));
+      }
+    });
+
+    test('quiz questions reference valid topics and valid option indexes', () {
+      final topicIds = kRentoraTopics.map((t) => t.id).toSet();
+      final questionIds = kRentoraQuizQuestions.map((q) => q.id).toSet();
+      expect(questionIds.length, kRentoraQuizQuestions.length);
+
+      for (final q in kRentoraQuizQuestions) {
+        expect(topicIds.contains(q.topicId), isTrue);
+        expect(q.options.length, greaterThanOrEqualTo(2));
+        expect(q.correctIndex, inInclusiveRange(0, q.options.length - 1));
+        expect(q.explanation.trim(), isNotEmpty);
+      }
+    });
+
+    test('quick references and checklist items have unique IDs', () {
+      expect(
+        kQuickReferences.map((r) => r.id).toSet().length,
+        kQuickReferences.length,
+      );
+      expect(
+        kMoveInChecklist.map((c) => c.id).toSet().length,
+        kMoveInChecklist.length,
+      );
+    });
+  });
+
+  group('AppState local persistence', () {
+    setUp(() {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+    });
+
+    test('persists bookmarks, completions, checklist, quiz stats, and theme',
+        () async {
+      final state = await AppState.load();
+      expect(state.completedCount, 0);
+      expect(state.bookmarkedTopics, isEmpty);
+      expect(state.bestQuizScore, 0);
+      expect(state.quizAttempts, 0);
+
+      await state.toggleBookmark('lease-essentials');
+      await state.toggleCompleted('lease-essentials');
+      await state.toggleChecklistItem('chk-photos');
+      await state.recordQuizResult(8);
+      await state.recordQuizResult(5);
+      await state.toggleTheme(Brightness.light);
+
+      expect(state.isBookmarked('lease-essentials'), isTrue);
+      expect(state.isCompleted('lease-essentials'), isTrue);
+      expect(state.isChecklistChecked('chk-photos'), isTrue);
+      expect(state.bestQuizScore, 8);
+      expect(state.lastQuizScore, 5);
+      expect(state.quizAttempts, 2);
+      expect(state.themeMode, ThemeMode.dark);
+
+      final reloaded = await AppState.load();
+      expect(reloaded.isBookmarked('lease-essentials'), isTrue);
+      expect(reloaded.isCompleted('lease-essentials'), isTrue);
+      expect(reloaded.isChecklistChecked('chk-photos'), isTrue);
+      expect(reloaded.bestQuizScore, 8);
+      expect(reloaded.lastQuizScore, 5);
+      expect(reloaded.quizAttempts, 2);
+      expect(reloaded.themeMode, ThemeMode.dark);
+
+      await reloaded.resetProgress();
+      expect(reloaded.completedCount, 0);
+      expect(reloaded.bookmarkedTopics, isEmpty);
+      expect(reloaded.checklistCompletedCount, 0);
+      expect(reloaded.bestQuizScore, 0);
+      expect(reloaded.quizAttempts, 0);
+      expect(reloaded.themeMode, ThemeMode.dark);
+    });
+  });
+}
