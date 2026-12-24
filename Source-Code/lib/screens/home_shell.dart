@@ -3,12 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import '../data/rentora_data.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import '../widgets/house_plug_icon.dart';
 import 'home_screen.dart';
+import 'profile_screen.dart';
 import 'quiz_screen.dart';
-import 'reference_screen.dart';
 import 'saved_screen.dart';
+import 'topics_screen.dart';
 
-/// Top-level bottom-navigation shell hosting Learn, Quiz, Saved, and Reference tabs.
+/// Top-level bottom-navigation shell hosting Home, Topics, Bookmarks, Quiz, and Profile tabs.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, required this.appState});
 
@@ -31,15 +33,6 @@ class _HomeShellState extends State<HomeShell> {
         title: const Text('About Rentora - Legal Awareness'),
         content: const Text(kLegalDisclaimer),
         actions: [
-          TextButton(
-            onPressed: () async {
-              await widget.appState.resetProgress();
-              if (dialogContext.mounted) {
-                Navigator.of(dialogContext).pop();
-              }
-            },
-            child: const Text('Reset Progress'),
-          ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: const Text('Close'),
@@ -108,9 +101,10 @@ class _HomeShellState extends State<HomeShell> {
         index: _selectedIndex,
         children: [
           HomeScreen(appState: widget.appState),
-          QuizScreen(appState: widget.appState),
+          TopicsScreen(appState: widget.appState),
           SavedScreen(appState: widget.appState),
-          const ReferenceScreen(),
+          QuizScreen(appState: widget.appState),
+          ProfileScreen(appState: widget.appState),
         ],
       ),
       bottomNavigationBar: DecoratedBox(
@@ -125,9 +119,19 @@ class _HomeShellState extends State<HomeShell> {
               setState(() => _selectedIndex = index),
           destinations: const [
             NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home_rounded),
+              icon: HousePlugIcon(filled: false),
+              selectedIcon: HousePlugIcon(filled: true),
               label: 'Home',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.menu_book_outlined),
+              selectedIcon: Icon(Icons.menu_book_rounded),
+              label: 'Topics',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.bookmark_outline_rounded),
+              selectedIcon: Icon(Icons.bookmark_rounded),
+              label: 'Bookmarks',
             ),
             NavigationDestination(
               icon: Icon(Icons.quiz_outlined),
@@ -135,14 +139,9 @@ class _HomeShellState extends State<HomeShell> {
               label: 'Quiz',
             ),
             NavigationDestination(
-              icon: Icon(Icons.bookmark_outline_rounded),
-              selectedIcon: Icon(Icons.bookmark_rounded),
-              label: 'Saved',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.balance_outlined),
-              selectedIcon: Icon(Icons.balance_rounded),
-              label: 'Reference',
+              icon: Icon(Icons.person_outline_rounded),
+              selectedIcon: Icon(Icons.person_rounded),
+              label: 'Profile',
             ),
           ],
         ),

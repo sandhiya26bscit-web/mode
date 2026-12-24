@@ -6,6 +6,7 @@ import 'package:rentora/data/rentora_data.dart';
 import 'package:rentora/main.dart';
 import 'package:rentora/state/app_state.dart';
 import 'package:rentora/theme/app_theme.dart';
+import 'package:rentora/widgets/house_plug_icon.dart';
 
 void main() {
   Future<AppState> createCleanState() async {
@@ -61,7 +62,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('1 / ${kRentoraTopics.length}'), findsOneWidget);
 
-    await tester.tap(find.text('Saved'));
+    await tester.tap(find.text('Bookmarks').last);
     await tester.pumpAndSettle();
     expect(find.text('Bookmarks (1)'), findsOneWidget);
     expect(find.text('Reading Lease Clauses Before Signing'), findsOneWidget);
@@ -75,12 +76,31 @@ void main() {
     expect(find.text('Checklist (1/${kMoveInChecklist.length})'), findsOneWidget);
   });
 
-  testWidgets('Quiz flow, Reference search, and Theme toggle work cleanly',
+  testWidgets('5-tab app navigation (Home, Topics, Bookmarks, Quiz, Profile) works',
       (tester) async {
     final appState = await createCleanState();
     await tester.pumpWidget(RentoraApp(appState: appState));
     await tester.pumpAndSettle();
 
+    // Home tab uses HousePlugIcon
+    expect(find.byType(HousePlugIcon), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Topics'), findsOneWidget);
+    expect(find.text('Bookmarks'), findsOneWidget);
+    expect(find.text('Quiz'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
+
+    // Topics tab
+    await tester.tap(find.text('Topics'));
+    await tester.pumpAndSettle();
+    expect(find.text('Browse Legal Topics'), findsOneWidget);
+
+    // Bookmarks tab
+    await tester.tap(find.text('Bookmarks'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bookmarks (0)'), findsOneWidget);
+
+    // Quiz tab
     await tester.tap(find.text('Quiz'));
     await tester.pumpAndSettle();
     expect(find.text('Test Key Tenant Concepts'), findsOneWidget);
@@ -99,8 +119,13 @@ void main() {
     expect(find.text('Quiz Complete'), findsOneWidget);
     expect(appState.quizAttempts, 1);
 
-    await tester.tap(find.text('Reference'));
+    // Profile tab & Reference navigation
+    await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
+    expect(find.text('Tenant Learner'), findsOneWidget);
+    expect(find.text('Legal Reference & Red Flags'), findsOneWidget);
+
+    await scrollAndTap(tester, find.text('Legal Reference & Red Flags'));
     expect(find.text('Common Tenant Red Flags'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Quiet Enjoyment'),
@@ -109,6 +134,15 @@ void main() {
     );
     expect(find.text('Quiet Enjoyment'), findsOneWidget);
 
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Return to Home tab
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome to Rentora'), findsOneWidget);
+
+    // Theme toggle
     await tester.tap(find.byTooltip('Switch to dark theme'));
     await tester.pumpAndSettle();
     expect(appState.themeMode, ThemeMode.dark);
