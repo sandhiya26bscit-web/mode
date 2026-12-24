@@ -5,6 +5,7 @@ import '../models/legal_topic.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/topic_card.dart';
+import 'rental_agreements_screen.dart';
 import 'topic_detail_screen.dart';
 
 /// Topics screen organizing all tenant-law guides by legal category.
@@ -53,6 +54,24 @@ class _TopicsScreenState extends State<TopicsScreen> {
               'Choose a legal category or read every tenant-awareness guide.',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colors.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: AppTokens.spaceMd),
+            Card(
+              color: colors.primaryContainer.withValues(alpha: 0.45),
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                leading: Icon(Icons.description_rounded, color: colors.primary),
+                title: const Text('Rental Agreements Guide'),
+                subtitle: const Text('Agreements, important clauses & examples'),
+                trailing: Icon(Icons.arrow_forward_rounded, color: colors.primary),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const RentalAgreementsScreen(),
+                    ),
+                  );
+                },
               ),
             ),
             const SizedBox(height: AppTokens.spaceLg),

@@ -15,7 +15,11 @@ void main() {
   }
 
   Future<void> scrollAndTap(WidgetTester tester, Finder target) async {
-    await tester.scrollUntilVisible(target, 200);
+    await tester.scrollUntilVisible(
+      target,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.ensureVisible(target);
     await tester.tap(target);
     await tester.pumpAndSettle();
@@ -30,10 +34,18 @@ void main() {
     expect(find.text('Rentora'), findsOneWidget);
     expect(find.text('Legal Awareness'), findsOneWidget);
     expect(find.text('Welcome to Rentora'), findsOneWidget);
-    expect(find.text('Featured Topics'), findsOneWidget);
-    expect(find.text('Learning Guides'), findsOneWidget);
     expect(find.text('0 / ${kRentoraTopics.length}'), findsOneWidget);
+    expect(find.text('Featured Topics'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Learning Guides'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Learning Guides'), findsOneWidget);
     expect(find.text('Reading Lease Clauses Before Signing'), findsWidgets);
+
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 400));
+    await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).first, 'habitability');
     await tester.pumpAndSettle();
@@ -161,5 +173,32 @@ void main() {
     expect(app.theme?.scaffoldBackgroundColor, AppTheme.lightCanvas);
     expect(app.darkTheme?.useMaterial3, isTrue);
     expect(app.darkTheme?.colorScheme.brightness, Brightness.dark);
+  });
+
+  testWidgets('Rental agreements learning section displays overview, clauses, and examples',
+      (tester) async {
+    final appState = await createCleanState();
+    await tester.pumpWidget(RentoraApp(appState: appState));
+    await tester.pumpAndSettle();
+
+    await scrollAndTap(tester, find.text('Rental Agreements Guide').first);
+
+    expect(find.text('Rental Agreements'), findsOneWidget);
+    expect(find.text('Understanding Rental Agreements'), findsOneWidget);
+    expect(find.text('Important Clauses'), findsOneWidget);
+    expect(find.text('Rent Amount, Due Date & Late Fees'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Practical Examples'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Practical Examples'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Move-Out Painting & Wear'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Move-Out Painting & Wear'), findsOneWidget);
   });
 }

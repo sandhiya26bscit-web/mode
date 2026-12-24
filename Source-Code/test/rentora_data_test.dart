@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:rentora/data/rental_agreements_data.dart';
 import 'package:rentora/data/rentora_data.dart';
 import 'package:rentora/models/legal_topic.dart';
 import 'package:rentora/state/app_state.dart';
@@ -48,6 +49,31 @@ void main() {
         kMoveInChecklist.map((c) => c.id).toSet().length,
         kMoveInChecklist.length,
       );
+    });
+
+    test('rental agreements module has clauses and practical examples', () {
+      expect(kAgreementOverviewText.trim(), isNotEmpty);
+      expect(
+        kAgreementClauses.map((c) => c.id).toSet().length,
+        kAgreementClauses.length,
+      );
+      expect(kAgreementClauses.length, greaterThanOrEqualTo(5));
+      for (final clause in kAgreementClauses) {
+        expect(clause.title.trim(), isNotEmpty);
+        expect(clause.plainMeaning.trim(), isNotEmpty);
+        expect(clause.whatToCheck.trim(), isNotEmpty);
+        expect(clause.practicalExample.trim(), isNotEmpty);
+      }
+
+      expect(
+        kAgreementExamples.map((e) => e.id).toSet().length,
+        kAgreementExamples.length,
+      );
+      for (final example in kAgreementExamples) {
+        expect(example.fairClause.trim(), isNotEmpty);
+        expect(example.riskyClause.trim(), isNotEmpty);
+        expect(example.whyItMatters.trim(), isNotEmpty);
+      }
     });
   });
 
