@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0d3a454] - 2026-12-24 15:36:21 IST
+
+- **Progression**: `742ea9a` --> `2c07966` --> `0d3a454`
+- **Old Commit Hash**: `742ea9a` (changelog commit: `2c07966`)
+- **New Commit Hash**: `0d3a454`
+- **Timestamp (IST)**: `2026-12-24 15:36:21 IST`
+- **Commit Message**: `add moving out module`
+
+### Progression Summary
+Added `moving_out_data.dart` (`MovingOutStep`, `kMovingOutOverviewText`, `kMovingOutSteps`) covering notice communication, move-out inspection, final payments & utilities, and returning keys.
+Created `MovingOutScreen` (`Source-Code/lib/screens/moving_out_screen.dart`) with numbered stage cards and an interactive completion counter (`0/4`).
+Wired `Moving Out Guide` entry cards into `HomeScreen` and `TopicsScreen`, and verified with `flutter analyze` (0 issues) and `flutter test` (23/23 tests passing).
+
+### Keylogger Report
+`Common-Template/setup/keylogger/Windows/logs/2026-12-24__14-24-42.log` (2,336 bytes) remains the latest non-empty session log; `2026-12-24__15-00-00.log` (0 bytes) is the current hourly log.
+No new log file was created in root `setup/keylogger/Windows/logs/` while `klog_main.exe` runs from `Common-Template/`.
+All staged changes in `Source-Code/` match the requested moving out module and its tests.
+
+---
+
 ## [742ea9a] - 2026-12-24 15:32:04 IST
 
 - **Progression**: `9b55c86` --> `57c06b0` --> `742ea9a`
