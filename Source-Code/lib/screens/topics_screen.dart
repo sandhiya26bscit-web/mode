@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/rentora_data.dart';
+import '../data/topic_search.dart';
 import '../models/legal_topic.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
@@ -27,16 +28,20 @@ class TopicsScreen extends StatefulWidget {
 }
 
 class _TopicsScreenState extends State<TopicsScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
   LegalCategory? _selectedCategory;
 
-  List<LegalTopic> get _topics {
-    if (_selectedCategory == null) {
-      return kRentoraTopics;
-    }
-    return kRentoraTopics
-        .where((topic) => topic.category == _selectedCategory)
-        .toList(growable: false);
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
+
+  TopicSearchResults get _searchResults => searchAllLegalAwareness(
+        _query,
+        selectedCategory: _selectedCategory,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +51,10 @@ class _TopicsScreenState extends State<TopicsScreen> {
     return ListenableBuilder(
       listenable: widget.appState,
       builder: (context, _) {
-        final topics = _topics;
+        final searchResults = _searchResults;
+        final topics = searchResults.topics;
+        final matchedModules = searchResults.modules;
+        final showModuleCards = _query.trim().isEmpty && _selectedCategory == null;
 
         return ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -65,6 +73,26 @@ class _TopicsScreenState extends State<TopicsScreen> {
               ),
             ),
             const SizedBox(height: AppTokens.spaceMd),
+            TextField(
+              controller: _searchController,
+              decoration: InputDecoration(
+                hintText: 'Search all topics, clauses, deposits, repairs...',
+                prefixIcon: Icon(Icons.search_rounded, color: colors.primary),
+                suffixIcon: _query.isEmpty
+                    ? null
+                    : IconButton(
+                        icon: const Icon(Icons.close_rounded),
+                        tooltip: 'Clear topic search',
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _query = '');
+                        },
+                      ),
+              ),
+              onChanged: (value) => setState(() => _query = value),
+            ),
+            if (showModuleCards) ...[
+              const SizedBox(height: AppTokens.spaceMd),
             Card(
               color: colors.primaryContainer.withValues(alpha: 0.45),
               clipBehavior: Clip.antiAlias,
@@ -247,6 +275,7 @@ class _TopicsScreenState extends State<TopicsScreen> {
                 },
               ),
             ),
+            ],
             const SizedBox(height: AppTokens.spaceLg),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -283,26 +312,80 @@ class _TopicsScreenState extends State<TopicsScreen> {
               ),
             ),
             const SizedBox(height: AppTokens.spaceLg),
-            for (var i = 0; i < topics.length; i++) ...[
-              TopicCard(
-                topic: topics[i],
-                isBookmarked: widget.appState.isBookmarked(topics[i].id),
-                isCompleted: widget.appState.isCompleted(topics[i].id),
-                onBookmarkToggle: () =>
-                    widget.appState.toggleBookmark(topics[i].id),
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => TopicDetailScreen(
-                        topic: topics[i],
-                        appState: widget.appState,
+            if (searchResults.isEmpty)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppTokens.spaceXl),
+                  child: Column(
+                    children: [
+                      Icon(
+                        Icons.search_off_rounded,
+                        size: 40,
+                        color: colors.primary,
                       ),
-                    ),
-                  );
-                },
-              ),
-              if (i < topics.length - 1)
+                      const SizedBox(height: AppTokens.spaceSm),
+                      Text(
+                        'No matching topics found',
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: AppTokens.spaceXs),
+                      TextButton(
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() {
+                            _query = '';
+                            _selectedCategory = null;
+                          });
+                        },
+                        child: const Text('Clear filters'),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            else ...[
+              for (var i = 0; i < matchedModules.length; i++) ...[
+                Card(
+                  color: colors.secondaryContainer.withValues(alpha: 0.65),
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
+                    leading: Icon(matchedModules[i].icon, color: colors.primary),
+                    title: Text(matchedModules[i].title),
+                    subtitle: Text(matchedModules[i].subtitle),
+                    trailing:
+                        Icon(Icons.arrow_forward_rounded, color: colors.primary),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: matchedModules[i].screenBuilder,
+                        ),
+                      );
+                    },
+                  ),
+                ),
                 const SizedBox(height: AppTokens.spaceMd),
+              ],
+              for (var i = 0; i < topics.length; i++) ...[
+                TopicCard(
+                  topic: topics[i],
+                  isBookmarked: widget.appState.isBookmarked(topics[i].id),
+                  isCompleted: widget.appState.isCompleted(topics[i].id),
+                  onBookmarkToggle: () =>
+                      widget.appState.toggleBookmark(topics[i].id),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => TopicDetailScreen(
+                          topic: topics[i],
+                          appState: widget.appState,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                if (i < topics.length - 1)
+                  const SizedBox(height: AppTokens.spaceMd),
+              ],
             ],
           ],
         );

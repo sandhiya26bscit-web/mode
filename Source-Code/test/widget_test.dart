@@ -559,4 +559,57 @@ void main() {
     );
     expect(find.text('https://www.gov.uk/private-renting'), findsOneWidget);
   });
+
+  testWidgets('Search works across all legal awareness topics and opens matching topic',
+      (tester) async {
+    final appState = await createCleanState();
+    await tester.pumpWidget(RentoraApp(appState: appState));
+    await tester.pumpAndSettle();
+
+    // Switch to Topics tab and search for a dedicated module + topic
+    await tester.tap(find.text('Topics'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byType(TextField).last,
+      'Model Tenancy Act',
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Legal References Guide'), findsOneWidget);
+    await tester.tap(find.text('Legal References Guide'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Legal References'), findsOneWidget);
+    expect(find.text('Official Government Sources'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Search for a core LegalTopic and open TopicDetailScreen
+    await tester.enterText(find.byType(TextField).last, 'quiet enjoyment');
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Landlord Entry Notice & Right to Quiet Enjoyment'),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await Scrollable.ensureVisible(
+      tester.element(
+        find.text('Landlord Entry Notice & Right to Quiet Enjoyment'),
+      ),
+      alignment: 0.5,
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Landlord Entry Notice & Right to Quiet Enjoyment'),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.text('Landlord Entry Notice & Right to Quiet Enjoyment'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Key Legal Points (Plain English)'), findsOneWidget);
+  });
 }

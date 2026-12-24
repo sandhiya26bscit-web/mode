@@ -10,6 +10,7 @@ import 'package:rentora/data/property_maintenance_data.dart';
 import 'package:rentora/data/rent_payments_data.dart';
 import 'package:rentora/data/rental_agreements_data.dart';
 import 'package:rentora/data/rentora_data.dart';
+import 'package:rentora/data/topic_search.dart';
 import 'package:rentora/data/security_deposits_data.dart';
 import 'package:rentora/data/tenant_rights_data.dart';
 import 'package:rentora/models/legal_topic.dart';
@@ -268,6 +269,22 @@ void main() {
         expect(ref.summary.trim(), isNotEmpty);
         expect(ref.verifiedScope.trim(), isNotEmpty);
       }
+    });
+
+    test('searchAllLegalAwareness finds matching topics and modules across all content', () {
+      final all = searchAllLegalAwareness('');
+      expect(all.topics.length, kRentoraTopics.length);
+      expect(all.modules, isEmpty);
+
+      final plumbing = searchAllLegalAwareness('plumbing');
+      expect(plumbing.modules.any((m) => m.id == 'mod-maintenance'), isTrue);
+      expect(plumbing.topics.any((t) => t.id == 'habitability-repairs'), isTrue);
+
+      final mta = searchAllLegalAwareness('Model Tenancy Act');
+      expect(mta.modules.any((m) => m.id == 'mod-legal-refs'), isTrue);
+
+      final empty = searchAllLegalAwareness('nonexistent-xyz-topic');
+      expect(empty.isEmpty, isTrue);
     });
   });
 

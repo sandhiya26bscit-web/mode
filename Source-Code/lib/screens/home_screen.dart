@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/rentora_data.dart';
+import '../data/topic_search.dart';
 import '../models/legal_topic.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
@@ -48,25 +49,10 @@ class _HomeScreenState extends State<HomeScreen> {
       .where((topic) => _featuredIds.contains(topic.id))
       .toList(growable: false);
 
-  List<LegalTopic> get _filteredTopics {
-    final normalized = _query.trim().toLowerCase();
-    return kRentoraTopics.where((topic) {
-      if (_selectedCategory != null && topic.category != _selectedCategory) {
-        return false;
-      }
-      if (normalized.isEmpty) {
-        return true;
-      }
-      final searchable = [
-        topic.title,
-        topic.summary,
-        topic.category.label,
-        topic.realLifeExample,
-        ...topic.plainEnglishPoints,
-      ].join(' ').toLowerCase();
-      return searchable.contains(normalized);
-    }).toList(growable: false);
-  }
+  TopicSearchResults get _searchResults => searchAllLegalAwareness(
+        _query,
+        selectedCategory: _selectedCategory,
+      );
 
   void _openTopic(LegalTopic topic) {
     Navigator.of(context).push(
@@ -87,7 +73,9 @@ class _HomeScreenState extends State<HomeScreen> {
     return ListenableBuilder(
       listenable: widget.appState,
       builder: (context, _) {
-        final topics = _filteredTopics;
+        final searchResults = _searchResults;
+        final topics = searchResults.topics;
+        final matchedModules = searchResults.modules;
         final featured = _featuredTopics;
         final completed = widget.appState.completedCount;
         final total = widget.appState.totalTopics;
@@ -675,7 +663,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Text('Learning Guides', style: theme.textTheme.titleMedium),
                 const Spacer(),
                 Text(
-                  '${topics.length} ${topics.length == 1 ? 'topic' : 'topics'}',
+                  '${searchResults.totalCount} ${searchResults.totalCount == 1 ? 'result' : 'results'}',
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: colors.onSurfaceVariant,
                   ),
@@ -718,7 +706,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SizedBox(height: AppTokens.spaceMd),
-            if (topics.isEmpty)
+            if (searchResults.isEmpty)
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(AppTokens.spaceXl),
@@ -749,7 +737,28 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               )
-            else
+            else ...[
+              for (var i = 0; i < matchedModules.length; i++) ...[
+                Card(
+                  color: colors.secondaryContainer.withValues(alpha: 0.65),
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
+                    leading: Icon(matchedModules[i].icon, color: colors.primary),
+                    title: Text(matchedModules[i].title),
+                    subtitle: Text(matchedModules[i].subtitle),
+                    trailing:
+                        Icon(Icons.arrow_forward_rounded, color: colors.primary),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: matchedModules[i].screenBuilder,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: AppTokens.spaceMd),
+              ],
               for (var i = 0; i < topics.length; i++) ...[
                 TopicCard(
                   topic: topics[i],
@@ -762,6 +771,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 if (i < topics.length - 1)
                   const SizedBox(height: AppTokens.spaceMd),
               ],
+            ],
           ],
         );
       },
