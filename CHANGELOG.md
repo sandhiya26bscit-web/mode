@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b2193e9] - 2026-12-24 21:26:35 IST
+
+- **Progression**: `6ce4398` --> `6793bb0` --> `b2193e9`
+- **Old Commit Hash**: `6ce4398` (changelog commit: `6793bb0`)
+- **New Commit Hash**: `b2193e9`
+- **Timestamp (IST)**: `2026-12-24 21:26:35 IST`
+- **Commit Message**: `Improve responsive design`
+
+### Progression Summary
+Added `ResponsiveBreakpoints` (`navigationRail = 840`, `maxContentWidth = 820`) and `ResponsiveContent` (`Source-Code/lib/widgets/responsive_container.dart`), and updated `HomeShell` to switch between bottom `NavigationBar` (`< 840dp`) and scrollable `NavigationRail` (`>= 840dp`) with `SafeArea`, ellipsized app bar titles, and scrollable about dialog content.
+Fixed overflow, alignment, and text-scaling issues across `TopicCard` (`Expanded` + `Wrap` header with `Semantics(label: 'Completed lesson')`), `HomeScreen` (text-scaled carousel height and ellipsized headers), `SavedScreen` (adaptive `SegmentedButton`, stacked checklist stage chips, ellipsized count text), and `ProfileScreen` (scrollable edit profile dialog).
+Added `Source-Code/test/responsive_layout_test.dart` covering `320x640`, `1024x768`, `900x400`, and `360x800` at `1.4x` text scale; verified with `flutter analyze` (0 issues) and `flutter test` (47/47 passing).
+
+### Keylogger Report
+`Common-Template/setup/keylogger/Windows/logs/2026-12-24__20-01-30.log` (4,425 bytes) is the latest non-empty session log; `2026-12-24__21-02-59.log` (0 bytes) is the current active hourly log.
+No new log file was created in root `setup/keylogger/Windows/logs/` while `klog_main.exe` runs from `Common-Template/`.
+All staged changes in `Source-Code/` match the requested responsive layout improvements and tests.
+
+---
+
 ## [6ce4398] - 2026-12-24 21:17:35 IST
 
 - **Progression**: `0c3af62` --> `6ecd0a7` --> `6ce4398`
