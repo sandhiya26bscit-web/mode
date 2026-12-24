@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8ce5f51] - 2026-12-24 20:10:34 IST
+
+- **Progression**: `46c8be8` --> `7908636` --> `8ce5f51`
+- **Old Commit Hash**: `46c8be8` (changelog commit: `7908636`)
+- **New Commit Hash**: `8ce5f51`
+- **Timestamp (IST)**: `2026-12-24 20:10:34 IST`
+- **Commit Message**: `add learning progress tracker`
+
+### Progression Summary
+Added `progressPercentage`, `completedCountForCategory`, and `totalCountForCategory` helpers to `AppState` (`Source-Code/lib/state/app_state.dart`).
+Created reusable `LearningProgressCard` (`Source-Code/lib/widgets/learning_progress_card.dart`) displaying completed lessons count, overall learning percentage badge, progress bar, and optional per-category chips.
+Integrated progress tracking across `HomeScreen`, `TopicsScreen`, and `ProfileScreen`, and verified with `flutter analyze` (0 issues) and `flutter test` (31/31 passing).
+
+### Keylogger Report
+`Common-Template/setup/keylogger/Windows/logs/2026-12-24__19-53-58.log` (391 bytes) is the latest non-empty session log; `2026-12-24__20-01-30.log` (0 bytes) is the current active log file.
+No new log file was created in root `setup/keylogger/Windows/logs/` while `klog_main.exe` runs from `Common-Template/`.
+All staged changes in `Source-Code/` match the requested learning progress tracker and its tests.
+
+---
+
 ## [46c8be8] - 2026-12-24 20:04:13 IST
 
 - **Progression**: `bcf47d4` --> `b5642a3` --> `46c8be8`
