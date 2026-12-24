@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [bc30226] - 2026-12-24 21:04:25 IST
+
+- **Progression**: `5349cc0` --> `d025b67` --> `bc30226`
+- **Old Commit Hash**: `5349cc0` (changelog commit: `d025b67`)
+- **New Commit Hash**: `bc30226`
+- **Timestamp (IST)**: `2026-12-24 21:04:25 IST`
+- **Commit Message**: `add local storage`
+
+### Progression Summary
+Added `LocalStorageService` and `LocalStorageData` (`Source-Code/lib/services/local_storage_service.dart`) encapsulating `SharedPreferences` persistence for bookmarks, quiz scores, completed lessons, checklist progress, user preferences, and schema versioning (`rentora_storage_version`).
+Refactored `AppState` (`Source-Code/lib/state/app_state.dart`) to delegate all reads, writes, and resets through `LocalStorageService` while adding `setThemeMode()` and preserving backwards compatibility.
+Added restart-persistence unit and widget tests (`Source-Code/test/local_storage_test.dart`) verifying all saved data and preferences survive a full app unmount and reload (`flutter analyze` 0 issues, `flutter test` 38/38 passing).
+
+### Keylogger Report
+`Common-Template/setup/keylogger/Windows/logs/2026-12-24__20-01-30.log` (4,425 bytes) is the latest non-empty session log; `2026-12-24__21-02-59.log` (0 bytes) is the current active hourly log.
+No new log file was created in root `setup/keylogger/Windows/logs/` while `klog_main.exe` runs from `Common-Template/`.
+All staged changes in `Source-Code/` match the requested local storage service and restart-persistence tests.
+
+---
+
 ## [5349cc0] - 2026-12-24 20:38:58 IST
 
 - **Progression**: `9b99aa9` --> `8c97a4c` --> `5349cc0`
