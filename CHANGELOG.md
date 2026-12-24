@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6ce4398] - 2026-12-24 21:17:35 IST
+
+- **Progression**: `0c3af62` --> `6ecd0a7` --> `6ce4398`
+- **Old Commit Hash**: `0c3af62` (changelog commit: `6ecd0a7`)
+- **New Commit Hash**: `6ce4398`
+- **Timestamp (IST)**: `2026-12-24 21:17:35 IST`
+- **Commit Message**: `Add learning notifications`
+
+### Progression Summary
+Added Android `POST_NOTIFICATIONS` permission (`AndroidManifest.xml`) and a native notification channel/permission handler (`MainActivity.kt` on `com.rentora.rentora/notifications`).
+Added `NotificationService` (`Source-Code/lib/services/notification_service.dart`), persisted notification preferences in `LocalStorageService` and `AppState`, and added the **Learning Reminders** card (enable toggle, frequency selector, reminder time picker, and **Send Test Reminder**) to `ProfileScreen`.
+Verified with `flutter analyze` (0 issues), `flutter test` (43/43 passing including `notifications_test.dart`), and `flutter build apk --release` (`app-release.apk`, 49.3 MB). No physical Android device/emulator was attached via `adb devices`.
+
+### Keylogger Report
+`Common-Template/setup/keylogger/Windows/logs/2026-12-24__20-01-30.log` (4,425 bytes) is the latest non-empty session log; `2026-12-24__21-02-59.log` (0 bytes) is the current active hourly log.
+No new log file was created in root `setup/keylogger/Windows/logs/` while `klog_main.exe` runs from `Common-Template/`.
+All staged changes in `Source-Code/` match the requested learning reminder notifications and tests.
+
+---
+
 ## [0c3af62] - 2026-12-24 21:07:21 IST
 
 - **Progression**: `bc30226` --> `f5bb726` --> `0c3af62`
