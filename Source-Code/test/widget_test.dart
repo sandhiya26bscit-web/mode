@@ -101,13 +101,14 @@ void main() {
     expect(find.text('Bookmarks (1)'), findsOneWidget);
     expect(find.text('Reading Lease Clauses Before Signing'), findsOneWidget);
 
-    await tester.tap(find.text('Checklist (0/${kMoveInChecklist.length})'));
+    final totalChecklist = kMoveInChecklist.length + kMovingOutChecklist.length;
+    await tester.tap(find.text('Checklist (0/$totalChecklist)'));
     await tester.pumpAndSettle();
     await scrollAndTap(
       tester,
       find.text('Keep a fully signed & dated lease copy'),
     );
-    expect(find.text('Checklist (1/${kMoveInChecklist.length})'), findsOneWidget);
+    expect(find.text('Checklist (1/$totalChecklist)'), findsOneWidget);
   });
 
   testWidgets('5-tab app navigation (Home, Topics, Bookmarks, Quiz, Profile) works',
@@ -714,5 +715,58 @@ void main() {
     expect(find.text('2 of 10 lessons completed'), findsOneWidget);
     expect(find.text('20%'), findsOneWidget);
     expect(find.text('Lease 2/2'), findsOneWidget);
+  });
+
+  testWidgets('Interactive rental and moving-out checklists save and reset completion status',
+      (tester) async {
+    final appState = await createCleanState();
+    await tester.pumpWidget(RentoraApp(appState: appState));
+    await tester.pumpAndSettle();
+
+    final totalChecklist = kMoveInChecklist.length + kMovingOutChecklist.length;
+    await tester.tap(find.text('Bookmarks').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Checklist (0/$totalChecklist)'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rental Checklist'), findsOneWidget);
+    expect(find.text('0/${kMoveInChecklist.length}'), findsOneWidget);
+
+    await scrollAndTap(
+      tester,
+      find.text('Keep a fully signed & dated lease copy'),
+    );
+    expect(appState.isChecklistChecked('chk-signed-copy'), isTrue);
+    expect(find.text('1/${kMoveInChecklist.length}'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Moving-Out Checklist'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Moving-Out Checklist'), findsOneWidget);
+    expect(find.text('0/${kMovingOutChecklist.length}'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Send written move-out notice on time'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Send written move-out notice on time'));
+    await tester.pumpAndSettle();
+
+    expect(appState.isChecklistChecked('mo-chk-written-notice'), isTrue);
+    expect(appState.checklistCompletedCount, 2);
+    expect(find.text('Checklist (2/$totalChecklist)'), findsOneWidget);
+
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 1800));
+    await tester.pumpAndSettle();
+    expect(find.text('Checklist Progress: 2/$totalChecklist'), findsOneWidget);
+
+    await tester.tap(find.text('Reset'));
+    await tester.pumpAndSettle();
+    expect(appState.checklistCompletedCount, 0);
+    expect(find.text('Checklist (0/$totalChecklist)'), findsOneWidget);
   });
 }

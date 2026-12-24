@@ -143,7 +143,7 @@ class ProfileScreen extends StatelessWidget {
                   child: _ProfileStat(
                     icon: Icons.checklist_rounded,
                     value:
-                        '${appState.checklistCompletedCount}/${kMoveInChecklist.length}',
+                        '${appState.checklistCompletedCount}/${appState.totalChecklistCount}',
                     label: 'Checklist',
                   ),
                 ),

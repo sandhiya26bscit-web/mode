@@ -41,6 +41,9 @@ class _SavedScreenState extends State<SavedScreen> {
         final bookmarkedModules = widget.appState.bookmarkedModules;
         final totalBookmarks = widget.appState.totalBookmarksCount;
         final checkedCount = widget.appState.checklistCompletedCount;
+        final totalChecklist = widget.appState.totalChecklistCount;
+        final rentalDone = widget.appState.rentalChecklistCompletedCount;
+        final movingOutDone = widget.appState.movingOutChecklistCompletedCount;
 
         return Column(
           children: [
@@ -64,7 +67,7 @@ class _SavedScreenState extends State<SavedScreen> {
                       value: _SavedTab.checklist,
                       icon: const Icon(Icons.checklist_rounded),
                       label: Text(
-                        'Checklist ($checkedCount/${kMoveInChecklist.length})',
+                        'Checklist ($checkedCount/$totalChecklist)',
                       ),
                     ),
                   ],
@@ -226,25 +229,74 @@ class _SavedScreenState extends State<SavedScreen> {
                       color: colors.primaryContainer.withValues(alpha: 0.45),
                       child: Padding(
                         padding: const EdgeInsets.all(14),
-                        child: Row(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(
-                              Icons.info_outline_rounded,
-                              size: 18,
-                              color: colors.primary,
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.checklist_rounded,
+                                  size: 18,
+                                  color: colors.primary,
+                                ),
+                                const SizedBox(width: AppTokens.spaceSm),
+                                Expanded(
+                                  child: Text(
+                                    'Checklist Progress: $checkedCount/$totalChecklist',
+                                    style: theme.textTheme.titleSmall,
+                                  ),
+                                ),
+                                if (checkedCount > 0)
+                                  TextButton(
+                                    onPressed: () =>
+                                        widget.appState.clearChecklist(),
+                                    child: const Text('Reset'),
+                                  ),
+                              ],
                             ),
-                            const SizedBox(width: AppTokens.spaceSm),
-                            Expanded(
-                              child: Text(
-                                'Track key tenancy steps from move-in to deposit refund. Progress is stored offline on your device.',
-                                style: theme.textTheme.bodySmall,
+                            const SizedBox(height: AppTokens.spaceSm),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(
+                                AppTokens.radiusPill,
                               ),
+                              child: LinearProgressIndicator(
+                                value: widget.appState.checklistProgressRatio,
+                                minHeight: 8,
+                              ),
+                            ),
+                            const SizedBox(height: AppTokens.spaceSm),
+                            Text(
+                              'Track key rental and moving-out steps. Checkboxes save automatically on your device.',
+                              style: theme.textTheme.bodySmall,
                             ),
                           ],
                         ),
                       ),
                     ),
-                    const SizedBox(height: AppTokens.spaceMd),
+                    const SizedBox(height: AppTokens.spaceLg),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.home_work_outlined,
+                          size: 18,
+                          color: colors.primary,
+                        ),
+                        const SizedBox(width: AppTokens.spaceSm),
+                        Text(
+                          'Rental Checklist',
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        const Spacer(),
+                        Text(
+                          '$rentalDone/${kMoveInChecklist.length}',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: colors.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppTokens.spaceSm),
                     for (var i = 0; i < kMoveInChecklist.length; i++) ...[
                       Card(
                         clipBehavior: Clip.antiAlias,
@@ -299,6 +351,86 @@ class _SavedScreenState extends State<SavedScreen> {
                         ),
                       ),
                       if (i < kMoveInChecklist.length - 1)
+                        const SizedBox(height: 10),
+                    ],
+                    const SizedBox(height: AppTokens.spaceLg),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.luggage_rounded,
+                          size: 18,
+                          color: colors.primary,
+                        ),
+                        const SizedBox(width: AppTokens.spaceSm),
+                        Text(
+                          'Moving-Out Checklist',
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        const Spacer(),
+                        Text(
+                          '$movingOutDone/${kMovingOutChecklist.length}',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: colors.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppTokens.spaceSm),
+                    for (var i = 0; i < kMovingOutChecklist.length; i++) ...[
+                      Card(
+                        clipBehavior: Clip.antiAlias,
+                        child: CheckboxListTile(
+                          value: widget.appState
+                              .isChecklistChecked(kMovingOutChecklist[i].id),
+                          onChanged: (_) => widget.appState
+                              .toggleChecklistItem(kMovingOutChecklist[i].id),
+                          title: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: colors.secondaryContainer,
+                                  borderRadius: BorderRadius.circular(
+                                    AppTokens.radiusPill,
+                                  ),
+                                ),
+                                child: Text(
+                                  kMovingOutChecklist[i].stage,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: colors.onSecondaryContainer,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: AppTokens.spaceSm),
+                              Expanded(
+                                child: Text(
+                                  kMovingOutChecklist[i].title,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          subtitle: Padding(
+                            padding:
+                                const EdgeInsets.only(top: AppTokens.spaceXs),
+                            child: Text(
+                              kMovingOutChecklist[i].detail,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                          controlAffinity: ListTileControlAffinity.leading,
+                        ),
+                      ),
+                      if (i < kMovingOutChecklist.length - 1)
                         const SizedBox(height: 10),
                     ],
                   ],

@@ -873,3 +873,43 @@ const List<LeaseChecklistItem> kMoveInChecklist = [
     detail: 'Complete final walkthrough photos and share your deposit return address in writing.',
   ),
 ];
+
+/// Interactive moving-out checklist persisted locally in Saved -> Checklist.
+const List<LeaseChecklistItem> kMovingOutChecklist = [
+  LeaseChecklistItem(
+    id: 'mo-chk-written-notice',
+    stage: 'Notice',
+    title: 'Send written move-out notice on time',
+    detail: 'Confirm delivery within your lease’s 30- or 60-day notice window.',
+  ),
+  LeaseChecklistItem(
+    id: 'mo-chk-clean-unit',
+    stage: 'Inspection',
+    title: 'Clean rooms, kitchen & bathrooms',
+    detail: 'Remove personal belongings and trash before the final walkthrough.',
+  ),
+  LeaseChecklistItem(
+    id: 'mo-chk-final-photos',
+    stage: 'Inspection',
+    title: 'Take final move-out photos & video',
+    detail: 'Document walls, floors, and appliances to protect your deposit.',
+  ),
+  LeaseChecklistItem(
+    id: 'mo-chk-utilities',
+    stage: 'Final Bills',
+    title: 'Record final meter readings & close utilities',
+    detail: 'Capture water, gas, and electricity readings and settle final bills.',
+  ),
+  LeaseChecklistItem(
+    id: 'mo-chk-keys',
+    stage: 'Handover',
+    title: 'Return all keys, cards & remotes with receipt',
+    detail: 'Get a signed or messaged handover acknowledgment with the date.',
+  ),
+  LeaseChecklistItem(
+    id: 'mo-chk-deposit-followup',
+    stage: 'Refund',
+    title: 'Share forwarding address & track deposit refund',
+    detail: 'Provide bank details in writing and request itemized proof for any deductions.',
+  ),
+];

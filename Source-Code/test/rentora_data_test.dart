@@ -65,6 +65,18 @@ void main() {
         kMoveInChecklist.map((c) => c.id).toSet().length,
         kMoveInChecklist.length,
       );
+      expect(
+        kMovingOutChecklist.map((c) => c.id).toSet().length,
+        kMovingOutChecklist.length,
+      );
+      final combinedIds = {
+        ...kMoveInChecklist.map((c) => c.id),
+        ...kMovingOutChecklist.map((c) => c.id),
+      };
+      expect(
+        combinedIds.length,
+        kMoveInChecklist.length + kMovingOutChecklist.length,
+      );
     });
 
     test('rental agreements module has clauses and practical examples', () {
@@ -391,6 +403,31 @@ void main() {
       await state.toggleCompleted('lease-essentials');
       expect(state.completedCount, 1);
       expect(state.progressPercentage, 10);
+    });
+
+    test('saves, reloads, and resets rental and moving-out checklists',
+        () async {
+      final state = await AppState.load();
+      expect(state.totalChecklistCount, 14);
+      expect(state.checklistCompletedCount, 0);
+      expect(state.rentalChecklistCompletedCount, 0);
+      expect(state.movingOutChecklistCompletedCount, 0);
+
+      await state.toggleChecklistItem('chk-signed-copy');
+      await state.toggleChecklistItem('mo-chk-written-notice');
+      expect(state.rentalChecklistCompletedCount, 1);
+      expect(state.movingOutChecklistCompletedCount, 1);
+      expect(state.checklistCompletedCount, 2);
+
+      final reloaded = await AppState.load();
+      expect(reloaded.isChecklistChecked('chk-signed-copy'), isTrue);
+      expect(reloaded.isChecklistChecked('mo-chk-written-notice'), isTrue);
+      expect(reloaded.checklistCompletedCount, 2);
+
+      await reloaded.clearChecklist();
+      expect(reloaded.checklistCompletedCount, 0);
+      expect(reloaded.rentalChecklistCompletedCount, 0);
+      expect(reloaded.movingOutChecklistCompletedCount, 0);
     });
   });
 }

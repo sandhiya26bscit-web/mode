@@ -52,6 +52,17 @@ class AppState extends ChangeNotifier {
       totalTopics == 0 ? 0.0 : completedCount / totalTopics;
   int get progressPercentage => (progressRatio * 100).round();
   int get checklistCompletedCount => _checkedChecklistIds.length;
+  int get rentalChecklistCompletedCount => kMoveInChecklist
+      .where((item) => _checkedChecklistIds.contains(item.id))
+      .length;
+  int get movingOutChecklistCompletedCount => kMovingOutChecklist
+      .where((item) => _checkedChecklistIds.contains(item.id))
+      .length;
+  int get totalChecklistCount =>
+      kMoveInChecklist.length + kMovingOutChecklist.length;
+  double get checklistProgressRatio => totalChecklistCount == 0
+      ? 0.0
+      : checklistCompletedCount / totalChecklistCount;
 
   /// Number of completed lessons inside a specific [LegalCategory].
   int completedCountForCategory(LegalCategory category) => kRentoraTopics
@@ -107,6 +118,13 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     await _prefs.remove(_keyBookmarks);
     await _prefs.remove(_keyBookmarkedModules);
+  }
+
+  /// Clears all saved rental and moving-out checklist ticks.
+  Future<void> clearChecklist() async {
+    _checkedChecklistIds.clear();
+    notifyListeners();
+    await _prefs.remove(_keyChecklist);
   }
 
   Future<void> toggleCompleted(String topicId) =>
