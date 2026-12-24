@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/rentora_data.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
-import 'learn_screen.dart';
+import 'home_screen.dart';
 import 'quiz_screen.dart';
 import 'reference_screen.dart';
 import 'saved_screen.dart';
@@ -107,7 +107,7 @@ class _HomeShellState extends State<HomeShell> {
       body: IndexedStack(
         index: _selectedIndex,
         children: [
-          LearnScreen(appState: widget.appState),
+          HomeScreen(appState: widget.appState),
           QuizScreen(appState: widget.appState),
           SavedScreen(appState: widget.appState),
           const ReferenceScreen(),
@@ -125,9 +125,9 @@ class _HomeShellState extends State<HomeShell> {
               setState(() => _selectedIndex = index),
           destinations: const [
             NavigationDestination(
-              icon: Icon(Icons.menu_book_outlined),
-              selectedIcon: Icon(Icons.menu_book_rounded),
-              label: 'Learn',
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home_rounded),
+              label: 'Home',
             ),
             NavigationDestination(
               icon: Icon(Icons.quiz_outlined),

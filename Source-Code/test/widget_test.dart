@@ -20,7 +20,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('Learn screen filters topics and saves bookmarks/completion',
+  testWidgets('Home screen displays welcome, search, featured topics, and learning cards',
       (tester) async {
     final appState = await createCleanState();
     await tester.pumpWidget(RentoraApp(appState: appState));
@@ -28,19 +28,23 @@ void main() {
 
     expect(find.text('Rentora'), findsOneWidget);
     expect(find.text('Legal Awareness'), findsOneWidget);
+    expect(find.text('Welcome to Rentora'), findsOneWidget);
+    expect(find.text('Featured Topics'), findsOneWidget);
+    expect(find.text('Learning Guides'), findsOneWidget);
     expect(find.text('0 / ${kRentoraTopics.length}'), findsOneWidget);
-    expect(find.text('Reading Lease Clauses Before Signing'), findsOneWidget);
+    expect(find.text('Reading Lease Clauses Before Signing'), findsWidgets);
 
     await tester.enterText(find.byType(TextField).first, 'habitability');
     await tester.pumpAndSettle();
+    expect(find.text('Featured Topics'), findsNothing);
     expect(find.text('Habitability Standards & Urgent Repairs'), findsOneWidget);
     expect(find.text('Reading Lease Clauses Before Signing'), findsNothing);
 
     await tester.tap(find.byTooltip('Clear search'));
     await tester.pumpAndSettle();
-    expect(find.text('Reading Lease Clauses Before Signing'), findsOneWidget);
+    expect(find.text('Featured Topics'), findsOneWidget);
 
-    await tester.tap(find.text('Reading Lease Clauses Before Signing'));
+    await tester.tap(find.text('Reading Lease Clauses Before Signing').first);
     await tester.pumpAndSettle();
 
     expect(find.text('Key Legal Points (Plain English)'), findsOneWidget);
