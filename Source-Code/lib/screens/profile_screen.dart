@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/rentora_data.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import '../widgets/learning_progress_card.dart';
 import 'legal_references_screen.dart';
 import 'reference_screen.dart';
 
@@ -104,6 +105,8 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
             ),
+            const SizedBox(height: AppTokens.spaceMd),
+            LearningProgressCard(appState: appState),
             const SizedBox(height: AppTokens.spaceMd),
             Row(
               children: [

@@ -882,6 +882,14 @@ class _WelcomeBanner extends StatelessWidget {
               valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
             ),
           ),
+          const SizedBox(height: AppTokens.spaceSm),
+          Text(
+            '${(progressRatio * 100).round()}% overall learning progress',
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: Colors.white.withValues(alpha: 0.9),
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );

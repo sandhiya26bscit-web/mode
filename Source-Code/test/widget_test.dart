@@ -174,7 +174,18 @@ void main() {
     expect(find.text('Tenant Learner'), findsOneWidget);
     expect(find.text('Legal Reference & Red Flags'), findsOneWidget);
 
-    await scrollAndTap(tester, find.text('Legal Reference & Red Flags'));
+    await tester.scrollUntilVisible(
+      find.text('Legal Reference & Red Flags'),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await Scrollable.ensureVisible(
+      tester.element(find.text('Legal Reference & Red Flags')),
+      alignment: 0.5,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Legal Reference & Red Flags'));
+    await tester.pumpAndSettle();
     expect(find.text('Common Tenant Red Flags'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Quiet Enjoyment'),
@@ -675,5 +686,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Bookmarks (0)'), findsOneWidget);
     expect(find.text('No bookmarked topics yet'), findsOneWidget);
+  });
+
+  testWidgets('Learning progress tracker displays completed lessons and overall percentage',
+      (tester) async {
+    final appState = await createCleanState();
+    await tester.pumpWidget(RentoraApp(appState: appState));
+    await tester.pumpAndSettle();
+
+    expect(find.text('0% overall learning progress'), findsOneWidget);
+
+    await appState.toggleCompleted('lease-essentials');
+    await appState.toggleCompleted('verbal-vs-written');
+    await tester.pumpAndSettle();
+
+    expect(find.text('20% overall learning progress'), findsOneWidget);
+
+    await tester.tap(find.text('Topics'));
+    await tester.pumpAndSettle();
+    expect(find.text('Learning Progress'), findsOneWidget);
+    expect(find.text('2 of 10 lessons completed'), findsOneWidget);
+    expect(find.text('20%'), findsOneWidget);
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('Learning Progress'), findsOneWidget);
+    expect(find.text('2 of 10 lessons completed'), findsOneWidget);
+    expect(find.text('20%'), findsOneWidget);
+    expect(find.text('Lease 2/2'), findsOneWidget);
   });
 }

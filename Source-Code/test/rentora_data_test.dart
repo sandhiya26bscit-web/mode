@@ -369,5 +369,28 @@ void main() {
       expect(reloaded.bookmarkedTopics, isEmpty);
       expect(reloaded.bookmarkedModules, isEmpty);
     });
+
+    test('tracks completed lessons, overall percentage, and category progress',
+        () async {
+      final state = await AppState.load();
+      expect(state.completedCount, 0);
+      expect(state.progressPercentage, 0);
+      expect(state.completedCountForCategory(LegalCategory.leaseAndAgreements), 0);
+      expect(state.totalCountForCategory(LegalCategory.leaseAndAgreements), 2);
+
+      await state.toggleCompleted('lease-essentials');
+      expect(state.completedCount, 1);
+      expect(state.progressPercentage, 10);
+      expect(state.completedCountForCategory(LegalCategory.leaseAndAgreements), 1);
+
+      await state.toggleCompleted('verbal-vs-written');
+      expect(state.completedCount, 2);
+      expect(state.progressPercentage, 20);
+      expect(state.completedCountForCategory(LegalCategory.leaseAndAgreements), 2);
+
+      await state.toggleCompleted('lease-essentials');
+      expect(state.completedCount, 1);
+      expect(state.progressPercentage, 10);
+    });
   });
 }

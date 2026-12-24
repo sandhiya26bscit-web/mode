@@ -5,6 +5,7 @@ import '../data/topic_search.dart';
 import '../models/legal_topic.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import '../widgets/learning_progress_card.dart';
 import '../widgets/topic_card.dart';
 import 'landlord_responsibilities_screen.dart';
 import 'legal_references_screen.dart';
@@ -91,7 +92,12 @@ class _TopicsScreenState extends State<TopicsScreen> {
               ),
               onChanged: (value) => setState(() => _query = value),
             ),
+            const SizedBox(height: AppTokens.spaceMd),
             if (showModuleCards) ...[
+              LearningProgressCard(
+                appState: widget.appState,
+                showCategoryBreakdown: false,
+              ),
               const SizedBox(height: AppTokens.spaceMd),
             Card(
               color: colors.primaryContainer.withValues(alpha: 0.45),

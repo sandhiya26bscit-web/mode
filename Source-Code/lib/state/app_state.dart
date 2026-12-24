@@ -50,7 +50,20 @@ class AppState extends ChangeNotifier {
   int get completedCount => _completedTopicIds.length;
   double get progressRatio =>
       totalTopics == 0 ? 0.0 : completedCount / totalTopics;
+  int get progressPercentage => (progressRatio * 100).round();
   int get checklistCompletedCount => _checkedChecklistIds.length;
+
+  /// Number of completed lessons inside a specific [LegalCategory].
+  int completedCountForCategory(LegalCategory category) => kRentoraTopics
+      .where(
+        (topic) =>
+            topic.category == category && _completedTopicIds.contains(topic.id),
+      )
+      .length;
+
+  /// Total number of core lessons inside a specific [LegalCategory].
+  int totalCountForCategory(LegalCategory category) =>
+      kRentoraTopics.where((topic) => topic.category == category).length;
 
   /// Returns the currently bookmarked [LegalTopic] objects in dataset order.
   List<LegalTopic> get bookmarkedTopics => kRentoraTopics
