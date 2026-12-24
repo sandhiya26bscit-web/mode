@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [ea75ac2] - 2026-12-24 14:48:34 IST
+
+- **Progression**: `ab5b4de` --> `1688885` --> `ea75ac2`
+- **Old Commit Hash**: `ab5b4de` (changelog commit: `1688885`)
+- **New Commit Hash**: `ea75ac2`
+- **Timestamp (IST)**: `2026-12-24 14:48:34 IST`
+- **Commit Message**: `add rental agreement module`
+
+### Progression Summary
+Added `rental_agreements_data.dart` (`AgreementClause`, `AgreementComparisonExample`, `kAgreementOverviewText`, `kAgreementClauses`, `kAgreementExamples`).
+Created `RentalAgreementsScreen` (`Source-Code/lib/screens/rental_agreements_screen.dart`) explaining rental agreements, six important clauses, and fair-vs-risky practical examples.
+Wired `Rental Agreements Guide` entry cards into `HomeScreen` and `TopicsScreen`, and verified the module with `flutter analyze` (0 issues) and `flutter test` (9/9 tests passing).
+
+### Keylogger Report
+`Common-Template/setup/keylogger/Windows/logs/2026-12-24__14-24-42.log` (338 bytes) remains the newest active log file from this session.
+No new log file was created in root `setup/keylogger/Windows/logs/` while `klog_main.exe` runs from `Common-Template/`.
+All staged changes in `Source-Code/` match the requested rental agreements learning module and its tests.
+
+---
+
 ## [ab5b4de] - 2026-12-24 14:43:52 IST
 
 - **Progression**: `2a5d161` --> `105d99d` --> `ab5b4de`
