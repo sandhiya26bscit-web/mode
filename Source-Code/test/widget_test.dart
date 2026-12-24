@@ -44,7 +44,7 @@ void main() {
     expect(find.text('Learning Guides'), findsOneWidget);
     expect(find.text('Reading Lease Clauses Before Signing'), findsWidgets);
 
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, 400));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 800));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).first, 'habitability');
@@ -57,6 +57,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Featured Topics'), findsOneWidget);
 
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -150));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Reading Lease Clauses Before Signing').first);
     await tester.pumpAndSettle();
 
@@ -200,5 +202,46 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Move-Out Painting & Wear'), findsOneWidget);
+  });
+
+  testWidgets('Security deposits section covers deposits, refunds, deductions, and payment records',
+      (tester) async {
+    final appState = await createCleanState();
+    await tester.pumpWidget(RentoraApp(appState: appState));
+    await tester.pumpAndSettle();
+
+    await scrollAndTap(tester, find.text('Security Deposits Guide').first);
+
+    expect(find.text('Security Deposits'), findsOneWidget);
+    expect(find.text('Deposits, Refunds & Records'), findsOneWidget);
+    expect(find.text('Security Deposits & Caps'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Deposit Refunds & Inspection'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Deposit Refunds & Inspection'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Permitted vs. Unfair Deductions'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Permitted vs. Unfair Deductions'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Payment Records & Receipts'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Payment Records & Receipts'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Wear & Tear vs. Deductions'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Wear & Tear vs. Deductions'), findsOneWidget);
   });
 }

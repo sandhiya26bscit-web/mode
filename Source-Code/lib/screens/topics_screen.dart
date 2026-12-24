@@ -6,6 +6,7 @@ import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/topic_card.dart';
 import 'rental_agreements_screen.dart';
+import 'security_deposits_screen.dart';
 import 'topic_detail_screen.dart';
 
 /// Topics screen organizing all tenant-law guides by legal category.
@@ -69,6 +70,28 @@ class _TopicsScreenState extends State<TopicsScreen> {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const RentalAgreementsScreen(),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: AppTokens.spaceMd),
+            Card(
+              color: colors.secondaryContainer.withValues(alpha: 0.65),
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                leading: Icon(
+                  Icons.account_balance_wallet_rounded,
+                  color: colors.primary,
+                ),
+                title: const Text('Security Deposits Guide'),
+                subtitle:
+                    const Text('Deposits, refunds, deductions & payment records'),
+                trailing: Icon(Icons.arrow_forward_rounded, color: colors.primary),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const SecurityDepositsScreen(),
                     ),
                   );
                 },

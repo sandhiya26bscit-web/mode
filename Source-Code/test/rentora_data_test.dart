@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:rentora/data/rental_agreements_data.dart';
 import 'package:rentora/data/rentora_data.dart';
+import 'package:rentora/data/security_deposits_data.dart';
 import 'package:rentora/models/legal_topic.dart';
 import 'package:rentora/state/app_state.dart';
 
@@ -73,6 +74,30 @@ void main() {
         expect(example.fairClause.trim(), isNotEmpty);
         expect(example.riskyClause.trim(), isNotEmpty);
         expect(example.whyItMatters.trim(), isNotEmpty);
+      }
+    });
+
+    test('security deposits module covers deposits, refunds, deductions, and records', () {
+      expect(kDepositOverviewText.trim(), isNotEmpty);
+      expect(
+        kDepositSections.map((s) => s.id).toSet().length,
+        kDepositSections.length,
+      );
+      expect(kDepositSections.length, 4);
+      for (final section in kDepositSections) {
+        expect(section.title.trim(), isNotEmpty);
+        expect(section.summary.trim(), isNotEmpty);
+        expect(section.keyPoints, isNotEmpty);
+        expect(section.practicalTip.trim(), isNotEmpty);
+      }
+
+      expect(
+        kDeductionComparisons.map((d) => d.id).toSet().length,
+        kDeductionComparisons.length,
+      );
+      for (final item in kDeductionComparisons) {
+        expect(item.normalWear.trim(), isNotEmpty);
+        expect(item.chargeableDamage.trim(), isNotEmpty);
       }
     });
   });
