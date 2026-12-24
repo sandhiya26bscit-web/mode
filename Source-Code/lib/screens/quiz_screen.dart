@@ -320,11 +320,13 @@ class _QuizScreenState extends State<QuizScreen> {
                             : colors.error,
                       ),
                       const SizedBox(width: AppTokens.spaceSm),
-                      Text(
-                        _selectedOption == question.correctIndex
-                            ? 'Correct'
-                            : 'Not quite — here is why:',
-                        style: theme.textTheme.titleSmall,
+                      Expanded(
+                        child: Text(
+                          _selectedOption == question.correctIndex
+                              ? 'Correct'
+                              : 'Not quite — here is why:',
+                          style: theme.textTheme.titleSmall,
+                        ),
                       ),
                     ],
                   ),
