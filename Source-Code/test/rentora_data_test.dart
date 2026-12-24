@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:rentora/data/landlord_responsibilities_data.dart';
+import 'package:rentora/data/legal_references_data.dart';
 import 'package:rentora/data/moving_out_data.dart';
 import 'package:rentora/data/privacy_awareness_data.dart';
 import 'package:rentora/data/property_maintenance_data.dart';
@@ -249,6 +250,23 @@ void main() {
         expect(step.summary.trim(), isNotEmpty);
         expect(step.checklistPoints, isNotEmpty);
         expect(step.practicalTip.trim(), isNotEmpty);
+      }
+    });
+
+    test('official government legal references include valid sources and https URLs', () {
+      expect(kLegalReferencesNote.trim(), isNotEmpty);
+      expect(
+        kOfficialLegalReferences.map((r) => r.id).toSet().length,
+        kOfficialLegalReferences.length,
+      );
+      expect(kOfficialLegalReferences.length, greaterThanOrEqualTo(4));
+      for (final ref in kOfficialLegalReferences) {
+        expect(ref.title.trim(), isNotEmpty);
+        expect(ref.sourceName.trim(), isNotEmpty);
+        expect(ref.jurisdiction.trim(), isNotEmpty);
+        expect(ref.url.startsWith('https://'), isTrue);
+        expect(ref.summary.trim(), isNotEmpty);
+        expect(ref.verifiedScope.trim(), isNotEmpty);
       }
     });
   });

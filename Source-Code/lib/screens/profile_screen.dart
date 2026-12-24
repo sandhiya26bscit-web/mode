@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/rentora_data.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import 'legal_references_screen.dart';
 import 'reference_screen.dart';
 
 /// Profile screen displaying learner progress, appearance settings, legal reference, and reset.
@@ -169,6 +170,23 @@ class ProfileScreen extends StatelessWidget {
                     subtitle: const Text('Quick glossary of tenancy terms'),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => _openReference(context),
+                  ),
+                  Divider(height: 1, color: colors.outlineVariant),
+                  ListTile(
+                    leading: Icon(
+                      Icons.account_balance_rounded,
+                      color: colors.primary,
+                    ),
+                    title: const Text('Official Government References'),
+                    subtitle: const Text('Verified sources & official links'),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const LegalReferencesScreen(),
+                        ),
+                      );
+                    },
                   ),
                   Divider(height: 1, color: colors.outlineVariant),
                   ListTile(

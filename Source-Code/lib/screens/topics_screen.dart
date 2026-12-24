@@ -6,6 +6,7 @@ import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/topic_card.dart';
 import 'landlord_responsibilities_screen.dart';
+import 'legal_references_screen.dart';
 import 'moving_out_screen.dart';
 import 'privacy_awareness_screen.dart';
 import 'property_maintenance_screen.dart';
@@ -220,6 +221,27 @@ class _TopicsScreenState extends State<TopicsScreen> {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const MovingOutScreen(),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: AppTokens.spaceMd),
+            Card(
+              color: colors.primaryContainer.withValues(alpha: 0.38),
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                leading:
+                    Icon(Icons.account_balance_rounded, color: colors.primary),
+                title: const Text('Legal References Guide'),
+                subtitle: const Text(
+                  'Official government portals, acts & source links',
+                ),
+                trailing: Icon(Icons.arrow_forward_rounded, color: colors.primary),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const LegalReferencesScreen(),
                     ),
                   );
                 },

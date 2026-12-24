@@ -49,7 +49,7 @@ void main() {
     expect(find.text('Learning Guides'), findsOneWidget);
     expect(find.text('Reading Lease Clauses Before Signing'), findsWidgets);
 
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, 1800));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 2200));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).first, 'habitability');
@@ -67,10 +67,17 @@ void main() {
     );
     expect(find.text('Featured Topics'), findsOneWidget);
 
-    final firstTopic = find.text('Reading Lease Clauses Before Signing').first;
-    await tester.ensureVisible(firstTopic);
+    await tester.scrollUntilVisible(
+      find.text('Learning Guides'),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await Scrollable.ensureVisible(
+      tester.element(find.text('Reading Lease Clauses Before Signing').first),
+      alignment: 0.5,
+    );
     await tester.pumpAndSettle();
-    await tester.tap(firstTopic);
+    await tester.tap(find.text('Reading Lease Clauses Before Signing').first);
     await tester.pumpAndSettle();
 
     expect(find.text('Key Legal Points (Plain English)'), findsOneWidget);
@@ -85,7 +92,7 @@ void main() {
 
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, 1800));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 2200));
     await tester.pumpAndSettle();
     expect(find.text('1 / ${kRentoraTopics.length}'), findsOneWidget);
 
@@ -509,5 +516,47 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Returning Keys & Handover Proof'), findsOneWidget);
+  });
+
+  testWidgets('Legal references section displays official government sources and links',
+      (tester) async {
+    final appState = await createCleanState();
+    await tester.pumpWidget(RentoraApp(appState: appState));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Legal References Guide'),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await Scrollable.ensureVisible(
+      tester.element(find.text('Legal References Guide').first),
+      alignment: 0.5,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Legal References Guide').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Legal References'), findsOneWidget);
+    expect(find.text('Official Government Sources'), findsOneWidget);
+    expect(
+      find.text('Model Tenancy Act, 2021 (Framework & Guidelines)'),
+      findsOneWidget,
+    );
+    expect(find.text('https://mohua.gov.in'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('https://www.hud.gov'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('https://www.hud.gov'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('https://www.gov.uk/private-renting'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('https://www.gov.uk/private-renting'), findsOneWidget);
   });
 }
